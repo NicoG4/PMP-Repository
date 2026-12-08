@@ -1,0 +1,95 @@
+clues:
+  # --- Fragment 1 : le dôme a été réparé depuis l'extérieur -------------------
+  - key: releve_pression
+    title: "Relevés de pression anormaux"
+    body: "En 2187, la pression du secteur 4 a été rétablie en 40 minutes. Impossible depuis l'intérieur. Qui travaillait au dôme cette année-là ?"
+    reliability: verified
+    initial: [ingenieure]
+  - key: registre_2187
+    title: "Registre d'entretien 2187"
+    body: "« Réparation effectuée côté extérieur. Équipe non référencée. » Un docker du quai 7 a signé la réception du matériel."
+    reliability: verified
+    related: [docker]
+    reveals:
+      - { type: connaissance, personnage: docker, niveau: glimpsed }
+  - key: temoignage_quai7
+    title: "Souvenir du quai 7"
+    body: "En 2187, vous avez déchargé une caisse de combinaisons étanches. Elles sentaient l'iode. Il n'y a pas de mer sous le dôme."
+    transferable: false
+    initial: [docker]
+  - key: combinaisons_etanches
+    title: "Combinaisons étanches"
+    body: "Six combinaisons usées, taille adulte, marquées « P-S ». Elles ont servi. Dehors."
+    reliability: verified
+  - key: fragment_reparation
+    kind: fragment
+    fragment_index: 1
+    title: "Fragment de vérité 1/3"
+    body: "Le dôme a été réparé depuis l'extérieur. Quelqu'un vit et travaille dehors."
+    protected: true
+
+  # --- Fragment 2 : la colonie de Port-Sel existe ------------------------------
+  - key: carte_port_sel
+    title: "Carte des Archives"
+    body: "Une carte récente montre un point lumineux sur la côte : « P-S — habitée ». Datée de l'an dernier."
+    reliability: verified
+  - key: graines_inconnues
+    title: "Des graines venues d'ailleurs"
+    body: "Vos graines arrivent chaque printemps dans un sachet marqué « P-S ». Rien ne pousse comme ça sous le dôme."
+    initial: [fleuriste]
+  - key: bordereau_livraison
+    title: "Bordereau de livraison"
+    body: "Expéditeur : « Coopérative de Port-Sel ». Destinataire : Cabinet du Gouverneur. Mention : confidentiel."
+    reliability: verified
+    related: [gouverneur]
+  - key: fragment_port_sel
+    kind: fragment
+    fragment_index: 2
+    title: "Fragment de vérité 2/3"
+    body: "Port-Sel, une colonie humaine, existe. Elle commerce avec la cité depuis des années."
+    protected: true
+
+  # --- Fragment 3 : le Gouverneur sait ------------------------------------------
+  - key: note_signee
+    title: "Note signée « O.L. »"
+    body: "« Maintenir le silence sur P-S. Aucune exception. » — O.L., 2212"
+    reliability: verified
+    related: [gouverneur]
+    reveals:
+      - { type: connaissance, personnage: gouverneur, niveau: dossier, champs: [secret_port_sel] }
+  - key: graffiti_2212
+    title: "Inscription dans la cellule"
+    body: "Gravé dans le mur : « Lumen a signé en 2212. Ils sont dehors. »"
+    related: [gouverneur]
+  - key: fragment_silence
+    kind: fragment
+    fragment_index: 3
+    title: "Fragment de vérité 3/3"
+    body: "Le Gouverneur connaît Port-Sel depuis 2212 et a ordonné le silence."
+    protected: true
+
+  # --- Intrigue du discours -----------------------------------------------------
+  - key: page3_tapee
+    title: "La page 3 a été retapée"
+    body: "Les « e » sont légèrement surélevés : la page a été tapée sur la machine du bureau de presse."
+  - key: machine_a_ecrire
+    title: "La machine du bureau de presse"
+    body: "Le ruban a servi ce soir. Le registre d'accès du bureau porte le n° 0427."
+    related: [attachee]
+    reveals:
+      - { type: connaissance, personnage: attachee, niveau: glimpsed }
+
+  # --- Divers -------------------------------------------------------------------
+  - key: souvenir_frere
+    title: "Votre frère"
+    body: "Marius, votre frère, est docker au quai 7. Il a été tiré au sort ce soir. Il ne sait rien de vos activités."
+    transferable: false
+    initial: [attachee]
+    reveals:
+      - { type: reveler_relation, relation: vask_frere }
+  - key: rumeur_ministre
+    kind: rumor
+    title: "On dit que…"
+    body: "On dit que le Gouverneur ne cligne jamais des yeux, et qu'il dort dans son bureau, à côté du coffre."
+    reliability: doubtful
+    initial: [capitaine, fleuriste]

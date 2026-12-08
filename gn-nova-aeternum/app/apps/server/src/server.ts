@@ -1,0 +1,66 @@
+import Fastify, { type FastifyError } from "fastify";
+import multipart from "@fastify/multipart";
+import fastifyStatic from "@fastify/static";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { ZodError } from "zod";
+import type { Config } from "./config";
+import type { Pool } from "./db/db";
+import { Engine } from "./engine/context";
+import { EventBus } from "./lib/events";
+import { GameError } from "./lib/errors";
+import { authPlayer, authStaff, bearer } from "./api/auth";
+import type { AppContext } from "./api/context";
+import { publicRoutes } from "./api/public";
+import { playerRoutes } from "./api/player";
+import { gmRoutes } from "./api/gm";
+import { printRoutes } from "./api/print";
+import { attachRealtime } from "./realtime/socket";
+
+export async function buildServer(config: Config, pool: Pool, opts: { logger?: boolean } = {}) {
+  const bus = new EventBus();
+  const engine = new Engine(pool, bus);
+  const app: AppContext = { config, pool, engine };
+  const fastify = Fastify({ logger: opts.logger ?? false, trustProxy: true, bodyLimit: 1_000_000 });
+  await fastify.register(multipart, { limits: { fileSize: 12 * 1024 * 1024, files: 1 } });
+
+  // Identification : un jeton de joueur ou d'organisation, selon la route.
+  fastify.addHook("onRequest", async (req) => {
+    if (!req.url.startsWith("/api/")) return;
+    const token = bearer(req);
+    if (!token) return;
+    if (req.url.startsWith("/api/gm/")) (req as any).staff = await authStaff(pool, token);
+    else (req as any).player = await authPlayer(pool, token);
+  });
+
+  fastify.setErrorHandler((err: FastifyError | GameError | ZodError, req, reply) => {
+    if (err instanceof GameError) return reply.status(err.status).send({ error: { code: err.code, message: err.message } });
+    if (err instanceof ZodError) {
+      return reply.status(400).send({ error: { code: "REQUETE_INVALIDE", message: err.issues.map((i) => `${i.path.join(".")} : ${i.message}`).join(" ; ") } });
+    }
+    const status = (err as FastifyError).statusCode ?? 500;
+    if (status >= 500) req.log.error(err);
+    return reply.status(status).send({
+      error: { code: status >= 500 ? "ERREUR_451" : "REQUETE_INVALIDE", message: status >= 500 ? "Erreur 451 : cette information n'existe pas. Merci de ne pas l'avoir cherchée." : err.message },
+    });
+  });
+
+  publicRoutes(fastify, app);
+  playerRoutes(fastify, app);
+  gmRoutes(fastify, app);
+  printRoutes(fastify, app);
+
+  // En production, le serveur sert aussi le client web compilé (une seule origine).
+  if (config.webDir && existsSync(config.webDir)) {
+    await fastify.register(fastifyStatic, { root: path.resolve(config.webDir), wildcard: false });
+    fastify.setNotFoundHandler((req, reply) => {
+      if (req.url.startsWith("/api/") || req.url.startsWith("/rt")) return reply.status(404).send({ error: { code: "INTROUVABLE", message: "Introuvable." } });
+      return reply.sendFile("index.html");
+    });
+  }
+
+  await fastify.ready();
+  const realtime = attachRealtime(fastify.server, app);
+  fastify.addHook("onClose", async () => realtime.close());
+  return { fastify, app, realtime };
+}

@@ -1,0 +1,29 @@
+votes:
+  - key: etat_urgence
+    question: "Faut-il prolonger l'état d'urgence jusqu'à nouvel ordre ?"
+    duration_sec: 300
+    options:
+      - key: oui
+        label: "Oui, pour notre sécurité"
+        consequences:
+          - { type: drapeau, cle: etat_urgence, valeur: true }
+          - { type: influence, faction: garde, delta: 10 }
+      - key: non
+        label: "Non, la peur n'est pas une politique"
+        consequences:
+          - { type: drapeau, cle: etat_urgence, valeur: false }
+          - { type: influence, faction: reseau, delta: 5 }
+  - key: referendum_portes
+    question: "Référendum de l'Unité : faut-il ouvrir les portes du dôme ?"
+    duration_sec: 300
+    tie_rule: default_option
+    options:
+      - key: ouvrir
+        label: "Ouvrir les portes"
+        consequences:
+          - { type: drapeau, cle: porte_nord_ouverte, valeur: true }
+      - key: fermer
+        label: "Garder les portes fermées"
+        default: true
+        consequences:
+          - { type: influence, faction: cabinet, delta: 10 }

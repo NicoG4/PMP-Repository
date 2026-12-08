@@ -1,0 +1,12 @@
+key: docker
+tier: citizen
+public_name: "Marius Ostrogov"
+public_role: "Docker, quai 7"
+public_description: "Tiré au sort. Est venu pour le buffet."
+citizen_number: "0112"
+private_brief: "Au quai 7, vous avez déchargé une caisse de combinaisons étanches. Pour qui ?"
+icc: 3
+factions:
+  - { faction: citoyens }
+dossier:
+  - { cle: travail, label: "Antécédents", valeur: "A travaillé à l'entretien du dôme en 2187." }

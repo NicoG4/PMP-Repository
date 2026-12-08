@@ -1,0 +1,51 @@
+# Scénario de démonstration et de test : « Le Mini-Bal ».
+# Il exerce toutes les mécaniques du MVP avec 6 personnages. Ce n'est pas le contenu final.
+meta:
+  key: mini_bal
+  title: "Le Mini-Bal de l'Unité"
+  version: "0.1"
+
+settings:
+  ko_minutes: 3
+  arrest_minutes: 5
+  immunity_minutes: 25
+
+flags:
+  etat_urgence: false
+  verite_publique: 0
+  porte_nord_ouverte: false
+
+chapters:
+  - key: acte0
+    title: "Acte 0 — Bureau de l'Identité"
+  - key: acte1
+    title: "Acte I — Le Bal"
+    on_enter:
+      - { type: diffusion, modele: ouverture_bal }
+  - key: acte2
+    title: "Acte II — L'Enquête"
+    on_enter:
+      - { type: diffusion, modele: coupure_secteur4 }
+      - { type: interface_reseau, actif: true, a: { faction: reseau } }
+      - { type: activer_code, code: archives_niv2 }
+  - key: acte3
+    title: "Acte III — La Révélation"
+    on_enter:
+      - { type: diffusion, modele: le_gouverneur_va_parler }
+      - { type: ouvrir_vote, vote: referendum_portes }
+
+endings:
+  - key: aube_exterieure
+    title: "L'Aube Extérieure"
+    body: "Les portes du dôme s'ouvrent. Dehors, quelqu'un attendait — avec des formulaires."
+    condition:
+      all:
+        - { vote_gagnant: { vote: referendum_portes, option: ouvrir } }
+        - { drapeau: { cle: verite_publique, min: 2 } }
+  - key: dome_eternel
+    title: "Le Dôme Éternel"
+    body: "Les portes restent closes. Le Ministère vous remercie pour votre confiance renouvelée."
+    condition: { vote_gagnant: { vote: referendum_portes, option: fermer } }
+  - key: unite_fragile
+    title: "L'Unité Fragile"
+    body: "Rien n'est réglé, mais plus personne ne croit tout à fait les annonces officielles."

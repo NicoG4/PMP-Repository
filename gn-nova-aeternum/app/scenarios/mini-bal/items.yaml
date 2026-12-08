@@ -1,0 +1,27 @@
+items:
+  - key: rapport_entretien
+    name: "Rapport d'entretien du dôme (original)"
+    category: document
+    description: "Tamponné « NE PAS LIRE »."
+    lieu: "Bibliothèque, sous le buste du Fondateur"
+  - key: carte_acces_niv2
+    name: "Carte d'accès niveau 2"
+    category: access
+    description: "Ouvre les Archives."
+    detenteur: gouverneur
+  - key: pied_de_biche
+    name: "Pied-de-biche"
+    category: tool
+    description: "Outil de travail. Ou de persuasion."
+    detenteur: docker
+  - key: page3
+    name: "Discours du Gouverneur, page 3"
+    category: document
+    detenteur: attachee
+  - key: mandat
+    name: "Mandat d'arrêt"
+    category: tool
+    description: "Remettez la carte et annoncez l'arrestation. Le PNJ de la Garde enregistre la détention."
+    exemplaires:
+      - { key: mandat_1, detenteur: capitaine }
+      - { key: mandat_2, detenteur: capitaine }

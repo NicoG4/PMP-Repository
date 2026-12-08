@@ -1,0 +1,22 @@
+key: attachee
+tier: major
+public_name: "Éléonore Vask"
+public_role: "Attachée culturelle"
+public_description: "Organise le bal. Sait où sont rangées toutes les clés."
+citizen_number: "0427"
+private_brief: "Vous travaillez pour le Cabinet, mais vous avez rejoint le Réseau il y a deux ans. Votre frère Marius ne le sait pas."
+objectives:
+  - "Faire lire le vrai discours (page 3) au Gouverneur."
+  - "Prouver l'existence d'une colonie extérieure."
+secrets:
+  - { chapitre: acte1, texte: "La machine à écrire du bureau de presse a servi à taper la page 3." }
+  - { chapitre: acte2, texte: "Le Réseau vous a confié le code de la cellule de communication : quelqu'un de l'Institut sait lire les relevés du dôme." }
+factions:
+  - { faction: cabinet }
+  - { faction: reseau, visibilite: secret }
+dossier:
+  - { cle: faction_secrete, label: "Faction secrète", valeur: "Membre du Réseau." }
+epilogues:
+  - condition: { possede_indice: fragment_port_sel }
+    texte: "Éléonore Vask lit le vrai discours devant la foule. Elle dirige aujourd'hui le Comité de Contact Extérieur."
+  - texte: "Éléonore Vask organise un nouveau bal l'an prochain. Le thème : « Rien à signaler »."

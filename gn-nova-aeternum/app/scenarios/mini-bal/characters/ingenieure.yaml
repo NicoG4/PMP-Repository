@@ -1,0 +1,13 @@
+key: ingenieure
+tier: secondary
+public_name: "Dr Ada Hale"
+public_role: "Ingénieure en chef du dôme"
+public_description: "Connaît chaque boulon du dôme. Parle aux boulons."
+citizen_number: "0213"
+private_brief: "Les relevés de pression du dôme ne collent pas : il y a eu une intervention depuis l'extérieur."
+objectives:
+  - "Comprendre qui a réparé le dôme en 2187."
+factions:
+  - { faction: institut }
+dossier:
+  - { cle: doute, label: "Ce qu'elle soupçonne", valeur: "Pense que le dôme a été réparé depuis l'extérieur." }

@@ -1,0 +1,13 @@
+deductions:
+  - { key: ded_reparation_a, inputs: [releve_pression, registre_2187], result: fragment_reparation }
+  - { key: ded_reparation_b, inputs: [temoignage_quai7, combinaisons_etanches], result: fragment_reparation }
+  - key: ded_port_sel_a
+    inputs: [fragment_reparation, carte_port_sel]
+    result: fragment_port_sel
+    condition: { chapitre_min: 2 }
+  - key: ded_port_sel_b
+    inputs: [graines_inconnues, bordereau_livraison]
+    result: fragment_port_sel
+    condition: { chapitre_min: 2 }
+  - { key: ded_silence_a, inputs: [note_signee, fragment_port_sel], result: fragment_silence }
+  - { key: ded_silence_b, inputs: [graffiti_2212, fragment_port_sel], result: fragment_silence }

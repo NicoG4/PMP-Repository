@@ -1,0 +1,3 @@
+relationships:
+  - { key: vask_frere, de: docker, vers: attachee, label: "frère de" }
+  - { key: lumen_sait, de: gouverneur, vers: ingenieure, label: "fait surveiller" }

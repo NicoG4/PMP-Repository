@@ -1,0 +1,11 @@
+key: capitaine
+tier: secondary
+public_name: "Capitaine Brick Ferro"
+public_role: "Garde Civique, chef de la sécurité du bal"
+public_description: "A un formulaire pour tout. Même pour les formulaires."
+citizen_number: "0099"
+private_brief: "Vous devez repérer les éléments subversifs avant la fin du bal."
+objectives:
+  - "Identifier un membre du Réseau."
+factions:
+  - { faction: garde, chef: true }

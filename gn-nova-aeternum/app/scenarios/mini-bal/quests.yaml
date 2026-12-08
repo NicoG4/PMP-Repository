@@ -1,0 +1,110 @@
+quests:
+  - key: recensement
+    kind: opening
+    title: "Recensement"
+    summary: "Le Ministère vous invite à identifier vos concitoyens."
+    assign: { tous: true }
+    from_chapter: 1
+    steps:
+      - key: rencontrer
+        title: "Rencontrez 3 citoyens (scannez leur badge)"
+        hidden: false
+        validation: auto_counter
+        params: { compteur: rencontres, n: 3 }
+    on_complete:
+      - { type: icc, delta: 1 }
+
+  - key: discours_truque
+    kind: main
+    title: "Le discours truqué"
+    summary: "La page 3 de votre discours a été remplacée. Par qui ?"
+    assign: { personnages: [gouverneur] }
+    from_chapter: 1
+    steps:
+      - key: page
+        title: "Examiner la page 3"
+        hint: "Votre attachée culturelle garde le discours."
+        validation: auto_possession
+        params: { indice: page3_tapee }
+      - key: machine
+        title: "Identifier la machine à écrire"
+        hint: "Le bureau de presse est au premier étage."
+        validation: auto_code
+        params: { code: machine_ecrire }
+      - key: coupable
+        title: "Trouver qui l'a utilisée ce soir"
+        validation: declarative
+      - key: confronter
+        title: "Confronter le coupable devant témoin"
+        validation: gm
+    on_complete:
+      - { type: influence, faction: cabinet, delta: 5 }
+
+  - key: preuve_exterieure
+    kind: main
+    title: "La preuve extérieure"
+    summary: "Le Réseau compte sur vous pour prouver que la cité n'est pas seule."
+    assign: { personnages: [attachee] }
+    from_chapter: 1
+    steps:
+      - key: reparation
+        title: "Prouver que le dôme a été réparé de l'extérieur"
+        hint: "L'ingénieure en chef a des relevés. Votre frère se souvient peut-être de quelque chose."
+        validation: auto_possession
+        params: { indice: fragment_reparation }
+      - key: colonie
+        title: "Localiser la colonie"
+        hint: "Les Archives sont fermées jusqu'à nouvel ordre."
+        validation: auto_possession
+        params: { indice: fragment_port_sel }
+      - key: publier
+        title: "Rendre la vérité publique"
+        hint: "Une presse clandestine se cache à la cave."
+        validation: auto_flag
+        params: { cle: verite_publique, min: 2 }
+    on_complete:
+      - { type: influence, faction: reseau, delta: 15 }
+
+  - key: releves
+    kind: side
+    title: "Les relevés de 2187"
+    assign: { personnages: [ingenieure] }
+    from_chapter: 1
+    steps:
+      - key: docker
+        title: "Retrouver le docker qui a signé la réception"
+        hidden: false
+        validation: auto_counter
+        params: { compteur: rencontres, personnage: docker, n: 1 }
+      - key: comprendre
+        title: "Comprendre ce qui s'est passé"
+        validation: auto_possession
+        params: { indice: fragment_reparation }
+    on_complete:
+      - { type: influence, faction: institut, delta: 5 }
+
+  - key: subversion
+    kind: side
+    title: "Éléments subversifs"
+    assign: { personnages: [capitaine] }
+    from_chapter: 1
+    steps:
+      - key: identifier
+        title: "Identifier un membre du Réseau et le signaler"
+        validation: gm
+    on_complete:
+      - { type: influence, faction: garde, delta: 10 }
+
+  - key: trouver_la_carte
+    kind: faction
+    title: "Trouver la carte"
+    summary: "Les Archives contiennent une carte que le Cabinet cache."
+    faction: reseau
+    assign: { faction: reseau }
+    from_chapter: 2
+    steps:
+      - key: carte
+        title: "Obtenir la carte des Archives"
+        hint: "Il faut une carte d'accès de niveau 2."
+        validation: auto_possession
+        params: { indice: carte_port_sel }

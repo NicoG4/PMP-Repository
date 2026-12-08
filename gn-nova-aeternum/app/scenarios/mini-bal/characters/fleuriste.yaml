@@ -1,0 +1,9 @@
+key: fleuriste
+tier: citizen
+public_name: "Rosa Tamm"
+public_role: "Fleuriste du bal"
+public_description: "Tirée au sort. Ses fleurs ne poussent nulle part sous le dôme."
+citizen_number: "0318"
+private_brief: "Vos graines arrivent par une livraison mystérieuse, chaque printemps."
+factions:
+  - { faction: citoyens }

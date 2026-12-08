@@ -1,0 +1,108 @@
+codes:
+  - key: rapport_dome
+    title: "Rapport d'entretien du dôme"
+    target: item
+    item: rapport_entretien
+    possession: transfer
+    flavor: "Le document porte le tampon « NE PAS LIRE ». Vous le lisez."
+    effects:
+      - { type: donner_indice, indice: registre_2187 }
+    variants:
+      - when: { faction_est: institut }
+        flavor: "Vous comprenez les annotations techniques : ce n'est pas une réparation ordinaire."
+        effects:
+          - { type: donner_indice, indice: registre_2187 }
+          - { type: donner_indice, indice: releve_pression }
+
+  - key: caisse_quai7
+    title: "Caisse du quai 7"
+    target: place
+    place: "Vestiaire, caisse en bois"
+    condition: { possede_objet: pied_de_biche }
+    flavor: "Le couvercle cède dans un grincement très peu conforme."
+    effects:
+      - { type: donner_indice, indice: combinaisons_etanches }
+    failure_flavor: "La caisse est clouée. Un docker aurait sûrement l'outil qu'il faut."
+
+  - key: archives_niv2
+    title: "Archives — niveau 2"
+    target: place
+    place: "Bibliothèque, porte du fond"
+    active: false
+    condition: { possede_objet: carte_acces_niv2 }
+    flavor: "La porte s'ouvre. Ça sent la poussière et le secret d'État."
+    effects:
+      - { type: donner_indice, indice: carte_port_sel }
+    failure_flavor: "Accès refusé. Une carte de niveau 2 est requise : le Cabinet en possède une."
+
+  - key: serre
+    title: "La serre du bal"
+    target: place
+    place: "Jardin d'hiver, sous les orchidées"
+    flavor: "Sous un pot, un papier plié."
+    effects:
+      - { type: donner_indice, indice: bordereau_livraison }
+
+  - key: coffre_cabinet
+    title: "Coffre du Cabinet"
+    target: place
+    place: "Bureau du Gouverneur"
+    scope: global
+    max: 1
+    condition:
+      any:
+        - { faction_est: cabinet }
+        - { possede_objet: pied_de_biche }
+    flavor: "Le coffre s'ouvre. Une seule feuille, soigneusement pliée."
+    effects:
+      - { type: donner_indice, indice: note_signee }
+    failure_flavor: "Le coffre est fermé. Seul le Cabinet en connaît la combinaison… à moins d'avoir un outil persuasif."
+
+  - key: cellule
+    title: "Mur de la cellule"
+    target: place
+    place: "Salon bleu (cellule)"
+    restrained_ok: true
+    flavor: "Un mur. Très conforme."
+    variants:
+      - when:
+          all:
+            - { statut_est: arrested }
+            - { chapitre_min: 2 }
+        flavor: "En vous adossant au mur, vous sentez des lettres gravées sous vos doigts."
+        effects:
+          - { type: donner_indice, indice: graffiti_2212 }
+
+  - key: discours
+    title: "Discours du Gouverneur, page 3"
+    target: item
+    item: page3
+    possession: transfer
+    flavor: "Une page de discours. Quelque chose cloche dans la typographie."
+    effects:
+      - { type: donner_indice, indice: page3_tapee }
+
+  - key: machine_ecrire
+    title: "Machine à écrire du bureau de presse"
+    target: place
+    place: "Bureau de presse"
+    flavor: "La machine est encore tiède."
+    effects:
+      - { type: donner_indice, indice: machine_a_ecrire }
+
+  - key: imprimerie
+    title: "Presse clandestine"
+    target: place
+    place: "Cave, derrière les tonneaux"
+    scope: global
+    max: 3
+    condition: { possede_indice: fragment_reparation }
+    flavor: "Vous imprimez des tracts. La vérité circule dans la salle."
+    effects:
+      - { type: drapeau, cle: verite_publique, increment: 1 }
+      - type: diffusion
+        genre: flash
+        emetteur: "Écho Officiel"
+        titre: "Tracts subversifs"
+        texte: "Des tracts affirment que le dôme a été réparé de l'extérieur. Le Ministère dément avec vigueur."
+    failure_flavor: "Une presse, mais rien à imprimer. Il vous faudrait une vérité à diffuser."

@@ -1,0 +1,36 @@
+factions:
+  - key: cabinet
+    name: "Cabinet du Gouverneur"
+    motto: "L'Unité, c'est vous. Surtout vous."
+    color: "#D4AF37"
+    influence: 60
+  - key: garde
+    name: "Garde Civique"
+    motto: "Circulez, il n'y a rien à penser."
+    color: "#8A9BB0"
+    influence: 45
+  - key: institut
+    name: "Institut Aeternum"
+    motto: "Nous avons vérifié. Deux fois."
+    color: "#6FB3A8"
+    influence: 35
+  - key: reseau
+    name: "Le Réseau"
+    motto: "> ils mentent."
+    color: "#39FF88"
+    hidden: true
+    influence: 15
+    thresholds:
+      - valeur: 30
+        sens: haut
+        effets:
+          - type: diffusion
+            genre: pirate
+            emetteur: "Le Réseau"
+            titre: "▒▒ TRANSMISSION ▒▒"
+            texte: "Ils vous ont dit que dehors il n'y avait rien. Demandez-vous pourquoi ils gardent des manteaux d'hiver."
+            plein_ecran: true
+  - key: citoyens
+    name: "Citoyens tirés au sort"
+    neutral: true
+    influence: 20

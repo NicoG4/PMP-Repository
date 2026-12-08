@@ -1,0 +1,21 @@
+key: gouverneur
+tier: major
+public_name: "Octave Lumen"
+public_role: "Gouverneur de Nova Aeternum"
+public_description: "Sourire officiel n° 3. Ne cligne jamais des yeux en public."
+citizen_number: "0001"
+private_brief: "Vous savez depuis dix ans que la colonie de Port-Sel existe. Vous avez signé le silence."
+objectives:
+  - "Garder les portes du dôme fermées jusqu'à la fin du bal."
+  - "Découvrir qui a modifié la page 3 de votre discours."
+secrets:
+  - { chapitre: acte1, texte: "Un rapport d'entretien prouvant une réparation extérieure du dôme traîne quelque part. Il faut le récupérer." }
+  - { chapitre: acte2, texte: "Votre propre attachée culturelle appartient peut-être au Réseau." }
+factions:
+  - { faction: cabinet, chef: true }
+dossier:
+  - { cle: secret_port_sel, label: "Ce qu'il sait", valeur: "Connaît l'existence de la colonie de Port-Sel depuis 2212." }
+epilogues:
+  - condition: { vote_gagnant: { vote: referendum_portes, option: fermer } }
+    texte: "Octave Lumen est réélu à 104 % des voix. Il n'a toujours pas cligné des yeux."
+  - texte: "Octave Lumen ouvre un cabinet de conseil en communication de crise. Ses affaires sont florissantes."

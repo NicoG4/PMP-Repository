@@ -1,0 +1,23 @@
+broadcasts:
+  - key: ouverture_bal
+    kind: official
+    sender: "Cabinet du Gouverneur"
+    title: "Le Grand Bal de l'Unité est ouvert"
+    body: "Citoyens, réjouissez-vous. Le Ministère a prévu de la joie pour tout le monde, dans la limite des stocks disponibles."
+  - key: coupure_secteur4
+    kind: crisis
+    sender: "Garde Civique"
+    title: "Rupture d'alimentation — secteur 4"
+    body: "Restez calmes. Restez conformes. Ne regardez pas par les fenêtres."
+    fullscreen: true
+  - key: le_gouverneur_va_parler
+    kind: official
+    sender: "Cabinet du Gouverneur"
+    title: "Le Gouverneur va s'adresser à vous"
+    body: "Veuillez cesser toute réflexion pendant la durée de l'allocution."
+    fullscreen: true
+  - key: rappel_tristesse
+    kind: alert
+    sender: "Garde Civique"
+    title: "Rappel"
+    body: "La tristesse est autorisée entre 14 h et 14 h 15, sur présentation du formulaire T-3."
