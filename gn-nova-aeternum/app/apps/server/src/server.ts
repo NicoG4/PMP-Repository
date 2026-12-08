@@ -52,9 +52,22 @@ export async function buildServer(config: Config, pool: Pool, opts: { logger?: b
 
   // En production, le serveur sert aussi le client web compilé (une seule origine).
   if (config.webDir && existsSync(config.webDir)) {
-    await fastify.register(fastifyStatic, { root: path.resolve(config.webDir), wildcard: false });
+    await fastify.register(fastifyStatic, {
+      root: path.resolve(config.webDir),
+      wildcard: false,
+      cacheControl: false,
+      // Les fichiers à empreinte (assets/) sont immuables ; la coquille et le service worker jamais mis en cache.
+      setHeaders: (res, file) => {
+        res.setHeader("Cache-Control", file.includes(`${path.sep}assets${path.sep}`) ? "public, max-age=31536000, immutable" : "no-cache");
+      },
+    });
     fastify.setNotFoundHandler((req, reply) => {
-      if (req.url.startsWith("/api/") || req.url.startsWith("/rt")) return reply.status(404).send({ error: { code: "INTROUVABLE", message: "Introuvable." } });
+      const url = req.url.split("?")[0];
+      // Une ressource absente (ancien build, API inconnue) ne doit jamais renvoyer la page HTML.
+      if (url.startsWith("/api/") || url.startsWith("/rt") || /\.(js|mjs|css|map|png|jpe?g|svg|webp|ico|json|webmanifest|txt|woff2?)$/i.test(url)) {
+        return reply.status(404).send({ error: { code: "INTROUVABLE", message: "Introuvable." } });
+      }
+      reply.header("Cache-Control", "no-cache");
       return reply.sendFile("index.html");
     });
   }
