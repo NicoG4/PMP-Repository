@@ -12,6 +12,9 @@ import { Missions } from "./player/Missions";
 import { Profile } from "./player/Profile";
 import { Relations } from "./player/Relations";
 import { Scan, ScanFromUrl } from "./player/Scan";
+import { NpcApp } from "./staff/Npc";
+import { RegieApp } from "./staff/Regie";
+import { Tv } from "./tv/Tv";
 
 /** Sans session joueur : mémorise la destination (ex. un QR /s/CODE) puis envoie vers la connexion. */
 function RequireLogin() {
@@ -27,7 +30,7 @@ function PlayerApp() {
   const onLogged = useCallback(() => setLogged(true), []);
   const onLogout = useCallback(() => setLogged(false), []);
   useEffect(() => {
-    const out = () => setLogged(false);
+    const out = () => setLogged(!!getSession("player"));
     window.addEventListener("civix:logout", out);
     return () => window.removeEventListener("civix:logout", out);
   }, []);
@@ -65,7 +68,12 @@ function PlayerApp() {
 export function App() {
   return (
     <BrowserRouter>
-      <PlayerApp />
+      <Routes>
+        <Route path="/regie/*" element={<RegieApp />} />
+        <Route path="/pnj" element={<NpcApp />} />
+        <Route path="/tv/:gameId" element={<Tv />} />
+        <Route path="/*" element={<PlayerApp />} />
+      </Routes>
     </BrowserRouter>
   );
 }

@@ -54,7 +54,7 @@ export async function buildServer(config: Config, pool: Pool, opts: { logger?: b
   if (config.webDir && existsSync(config.webDir)) {
     await fastify.register(fastifyStatic, {
       root: path.resolve(config.webDir),
-      wildcard: false,
+      wildcard: true,
       cacheControl: false,
       // Les fichiers à empreinte (assets/) sont immuables ; la coquille et le service worker jamais mis en cache.
       setHeaders: (res, file) => {

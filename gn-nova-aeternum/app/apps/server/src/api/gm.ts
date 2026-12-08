@@ -13,6 +13,7 @@ import { purgePersonalMedia, storePhoto } from "../media/store";
 import { buildMeView } from "./projection";
 import { invitationToken, requireStaff } from "./auth";
 import { mediaUrlFor, type AppContext } from "./context";
+import { tvKey } from "./public";
 
 export function gmRoutes(fastify: FastifyInstance, app: AppContext) {
   const mediaUrl = mediaUrlFor(app);
@@ -74,7 +75,8 @@ export function gmRoutes(fastify: FastifyInstance, app: AppContext) {
       [g],
     );
     const openRequests = (await one<{ n: number }>(app.pool, "SELECT count(*)::int AS n FROM gm_requests WHERE game_id = $1 AND state = 'open'", [g])).n;
-    return { game, chapters, factions, flags, fragments, inactive, unscanned, openRequests, next: await peekNext(g) };
+    const tvUrl = `${app.config.publicUrl}/tv/${g}?k=${tvKey(app.config.secret, g)}`;
+    return { game, chapters, factions, flags, fragments, inactive, unscanned, openRequests, next: await peekNext(g), tvUrl };
   });
 
   async function peekNext(gameId: string) {
@@ -95,6 +97,21 @@ export function gmRoutes(fastify: FastifyInstance, app: AppContext) {
       client.release();
     }
   }
+
+  /** Catalogue du scénario, pour les menus de la régie (clés lisibles, jamais de secrets joueurs). */
+  fastify.get<{ Params: { gameId: string } }>("/api/gm/games/:gameId/catalog", async (req) => {
+    requireStaff(req, ["gm", "npc"]);
+    const g = req.params.gameId;
+    const [clues, items, quests, codes, characters, factions] = await Promise.all([
+      q(app.pool, "SELECT key, title, kind FROM clues WHERE game_id = $1 ORDER BY key", [g]),
+      q(app.pool, "SELECT key, name AS title FROM item_templates WHERE game_id = $1 ORDER BY key", [g]),
+      q(app.pool, "SELECT key, title FROM quests WHERE game_id = $1 ORDER BY key", [g]),
+      q(app.pool, "SELECT key, title, code, active FROM codes WHERE game_id = $1 AND key IS NOT NULL ORDER BY key", [g]),
+      q(app.pool, "SELECT key, public_name AS title FROM characters WHERE game_id = $1 ORDER BY key", [g]),
+      q(app.pool, "SELECT key, name AS title FROM factions WHERE game_id = $1 ORDER BY key", [g]),
+    ]);
+    return { clues, items, quests, codes, characters, factions };
+  });
 
   fastify.get<{ Params: { gameId: string }; Querystring: { after?: string } }>("/api/gm/games/:gameId/feed", async (req) => {
     requireStaff(req, ["gm", "npc"]);
