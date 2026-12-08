@@ -35,4 +35,5 @@ Dossier de conception de référence (itération 1) pour un jeu grandeur nature 
 ## Statut
 
 - Itération 1 : fondations (ce dossier).
+- Itération 2 : **MVP développé** dans [`app/`](app/README.md). Il comprend le serveur de jeu, l'application joueur (PWA), la régie, la vue PNJ, l'écran public, le scénario de démonstration `mini-bal` et le déploiement Docker.
 - Hors périmètre volontaire : personnages détaillés, quêtes finales, intrigues secondaires. Les exemples de contenu sont des **gabarits** destinés à valider les systèmes.

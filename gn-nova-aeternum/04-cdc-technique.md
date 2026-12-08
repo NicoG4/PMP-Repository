@@ -16,14 +16,14 @@
 | Langage | **TypeScript** partout | Types partagés client/serveur, un seul langage pour une petite équipe |
 | Front | **React 18 + Vite** | Écosystème, compatibilité Capacitor, recrutement facile |
 | PWA | **vite-plugin-pwa (Workbox)** | Manifest, service worker, cache hors ligne |
-| UI | **Tailwind CSS** + composants maison | Thèmes (officiel / Réseau) par variables CSS |
+| UI | **CSS natif** + composants maison | Thèmes (officiel / Réseau) par variables CSS ; aucune dépendance de style (MVP) |
 | Données client | **TanStack Query** + **IndexedDB** (`idb-keyval`) | Cache, invalidation sur événement temps réel, persistance hors ligne |
 | Lecture QR | **`qr-scanner`** (nimiq) avec repli `BarcodeDetector` natif | Léger, fonctionne sur iOS Safari |
 | Back | **Node.js 20 + Fastify** | Rapide, simple, validation de schémas intégrée |
 | Temps réel | **Socket.IO** | Reconnexion automatique, salles (rooms), repli long-polling sur réseau capricieux |
 | Validation | **Zod** (schémas partagés) | Même schéma pour l'API, le scénario et le client |
 | Base | **PostgreSQL 16** | Transactions, JSONB pour effets et conditions, fiabilité |
-| Accès base | **Drizzle ORM** + migrations SQL | Léger, proche du SQL, typé |
+| Accès base | **`pg`** + migrations SQL versionnées | SQL explicite, verrous `FOR UPDATE` maîtrisés ; types d'API partagés via `@nova/shared` |
 | Images | **sharp** | Redimensionnement, suppression des EXIF |
 | Impression | Pages HTML + CSS d'impression, **qrcode** (npm) | Pas de génération PDF côté serveur en V1 |
 | Mobile natif | **Capacitor 6** (Android uniquement) | Même build web, plugins BLE / NFC / notifications |
@@ -78,7 +78,7 @@ nova-aeternum/
 │     │  ├─ scheduler/          # Tick : expirations de statuts, clôture des votes
 │     │  ├─ scenario/           # Import, validation, réinitialisation
 │     │  ├─ media/              # Upload, sharp, URL signées
-│     │  └─ db/                 # Schéma Drizzle, migrations
+│     │  └─ db/                 # Migrations SQL, accès pg
 │     └─ test/
 ├─ packages/
 │  ├─ shared/                   # Types, schémas Zod, catalogue d'effets et de conditions
@@ -97,7 +97,7 @@ nova-aeternum/
 | Profil | Mécanisme |
 |--------|-----------|
 | Joueur | URL `https://<domaine>/j/<jeton_invitation>` (dans le QR personnel) → échange contre un **jeton de session** opaque (256 bits, stocké haché en base), conservé en `localStorage` et envoyé en `Authorization: Bearer` (API) et dans `auth` (Socket.IO). Durée : 36 h |
-| Organisation | Identifiant + mot de passe (argon2id) → jeton de session ; rôle `admin` / `mj` / `pnj` |
+| Organisation | Identifiant + mot de passe (scrypt, sans dépendance native) → jeton de session ; rôle `admin` / `mj` / `pnj` |
 | Écran TV | Jeton de lecture dédié par partie, dans l'URL `/tv?k=…` |
 | Borne | Session organisation `borne` ; le joueur s'y identifie par scan de son badge, déconnexion après 90 s d'inactivité |
 
@@ -287,7 +287,7 @@ Tout est fondé sur des échéances en base : un redémarrage du serveur ne perd
 | Accès aux photos | URL signées HMAC à durée courte, pas d'index public |
 | Élévation de privilèges | Contrôle de rôle sur chaque route `/api/gm` et `/api/admin` ; journalisation des actions MJ |
 | Injection / XSS | Requêtes paramétrées (ORM) ; contenu du scénario en Markdown restreint rendu sans HTML brut |
-| Brute force organisation | argon2id, limitation 5 essais/min |
+| Brute force organisation | scrypt, limitation 10 essais/min par IP |
 | Données personnelles | Hébergement UE, pas de traceurs, EXIF supprimés, purge automatique J+30 |
 
 ## 8. Hébergement et exploitation

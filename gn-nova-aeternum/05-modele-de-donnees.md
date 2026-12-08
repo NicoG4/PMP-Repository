@@ -101,7 +101,7 @@ CREATE TABLE staff_users (
   id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   login         text UNIQUE NOT NULL,
   display_name  text NOT NULL,
-  password_hash text NOT NULL,                 -- argon2id
+  password_hash text NOT NULL,                 -- scrypt (sel + paramètres encodés)
   role          staff_role NOT NULL,
   created_at    timestamptz NOT NULL DEFAULT now()
 );
@@ -857,3 +857,20 @@ Extraits (gabarits, pas du contenu final) :
 7. Les fins couvrent tous les cas (présence d'une fin sans condition).
 
 Le rapport de validation est affiché dans la régie à l'import.
+
+
+---
+
+## Annexe — écarts de l'implémentation MVP
+
+Le schéma de référence est `app/apps/server/src/db/migrations/`. Par rapport à ce document :
+
+| Table | Ajout | Raison |
+|---|---|---|
+| `codes` | `key`, `title` | Clé du scénario (rejouer, forcer, catalogue régie) et libellé lisible |
+| `codes` | `usable_when_restrained` | Codes accessibles en cellule ou KO (graffitis, appel à l'aide) |
+| `codes` | `initial_active` | État d'activation restauré à la réinitialisation |
+| `clues` | `initial_chars` | Personnages qui possèdent l'indice au départ |
+| `vote_options` | `key` | Référence stable depuis le scénario (`vote_gagnant`) |
+| `players` | `token_rotation` | Révocation du lien d'invitation sans changer le secret |
+| `idempotency_keys` | (table) | Rejeu sans effet de bord des actions faites hors ligne |

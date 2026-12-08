@@ -1,0 +1,14 @@
+# Certificat Let's Encrypt automatique pour {$DOMAIN}.
+# Réseau local sans Internet : remplacer la première ligne par « :80 » (ou utiliser « tls internal »),
+# et définir PUBLIC_URL en conséquence (les QR codes contiennent cette adresse).
+{$DOMAIN} {
+	encode zstd gzip
+	# WebSocket Socket.IO et API : transmis tels quels.
+	reverse_proxy app:3000
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		Permissions-Policy "camera=(self), geolocation=(), microphone=()"
+	}
+}
