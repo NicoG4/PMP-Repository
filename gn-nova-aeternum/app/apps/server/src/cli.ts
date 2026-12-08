@@ -7,8 +7,11 @@
  *   nova reset <partie>                     remet la partie à l'état initial
  *   nova staff <identifiant> <rôle> <mdp>   crée un compte d'organisation (admin|gm|npc|kiosk)
  *   nova links <partie>                     affiche les liens d'invitation des joueurs
+ *   nova demo [dossier]                     prépare une partie de démonstration complète (idempotent)
  */
 import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { tvKey } from "./api/public";
 import { loadConfig } from "./config";
 import { createPool, migrate, q } from "./db/db";
 import { parseScenario, readScenarioDir } from "./scenario/load";
@@ -90,8 +93,46 @@ async function main() {
         }
         break;
       }
+      case "demo": {
+        // Tout-en-un pour essayer l'application : migration, partie, un joueur par personnage, compte régie.
+        await migrate(pool);
+        const name = "Démo — Mini-bal";
+        let game = (await q<{ id: string }>(pool, "SELECT id FROM games WHERE name = $1 ORDER BY created_at DESC LIMIT 1", [name]))[0]?.id;
+        if (!game) {
+          const scenario = await loadAndValidate(args[0] ?? path.resolve("../../scenarios/mini-bal"));
+          if (!scenario) process.exit(1);
+          game = await importScenario(pool, scenario, name);
+          const chars = await q<{ key: string }>(pool, "SELECT key FROM characters WHERE game_id = $1 ORDER BY citizen_number", [game]);
+          await registerPlayers(pool, game, chars.map((c, i) => ({ realName: `Testeur ${i + 1}`, character: c.key })));
+          await new Engine(pool, new EventBus()).run(game, { kind: "system" }, resetGame);
+        }
+        await pool.query(
+          `INSERT INTO staff_users (login, display_name, password_hash, role) VALUES ('regie','Régie (démo)',$1,'admin')
+           ON CONFLICT (login) DO NOTHING`,
+          [await hashPassword("demo")],
+        );
+        const rows = await q<{ id: string; token_rotation: number; public_name: string; role: string; player_code: string }>(
+          pool,
+          `SELECT p.id, p.token_rotation, c.public_name, c.public_role AS role, p.player_code FROM players p
+           JOIN characters c ON c.id = p.character_id WHERE p.game_id = $1 ORDER BY c.citizen_number`,
+          [game],
+        );
+        const u = config.publicUrl;
+        console.log(`\n================ DÉMO PRÊTE ================`);
+        console.log(`Régie   : ${u}/regie        (identifiant regie / mot de passe demo)`);
+        console.log(`PNJ     : ${u}/pnj          (mêmes identifiants)`);
+        console.log(`Écran TV: ${u}/tv/${game}?k=${tvKey(config.secret, game)}`);
+        console.log(`\nJoueurs (un lien par personnage, à ouvrir chacun dans un navigateur ou un téléphone différent) :`);
+        for (const r of rows) {
+          console.log(`- ${r.public_name} (${r.role}) — code ${r.player_code}\n  ${u}/j/${invitationToken(config.secret, r.id, r.token_rotation)}`);
+        }
+        console.log(`\nÉtiquettes QR des objets et lieux : Régie → Tableau de bord → Outils → Étiquettes QR.`);
+        console.log(`Tout remettre à zéro : nova reset ${game}`);
+        console.log(`============================================\n`);
+        break;
+      }
       default:
-        console.log("Commandes : validate, migrate, import, players, reset, staff, links");
+        console.log("Commandes : validate, migrate, import, players, reset, staff, links, demo");
     }
   } finally {
     await pool.end();

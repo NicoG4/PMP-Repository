@@ -1,0 +1,38 @@
+# Démo locale en une commande (aucun domaine, aucun HTTPS) :
+#   docker compose -f docker-compose.demo.yml up --build
+# puis lire les liens affichés dans le terminal (ou : docker compose -f docker-compose.demo.yml logs app).
+# Pour les téléphones du même Wi-Fi : DEMO_URL=http://<ip-de-l-ordinateur>:3000 docker compose -f docker-compose.demo.yml up --build
+name: nova-demo
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: nova
+      POSTGRES_USER: nova
+      POSTGRES_PASSWORD: demo
+    volumes:
+      - demo_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nova -d nova"]
+      interval: 3s
+      retries: 20
+
+  app:
+    image: nova-aeternum:local
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgres://nova:demo@db:5432/nova
+      NOVA_SECRET: demo-secret-a-ne-pas-utiliser-en-vrai
+      PUBLIC_URL: ${DEMO_URL:-http://localhost:3000}
+    command: ["sh", "-c", "node --import tsx src/cli.ts demo /app/scenarios/mini-bal && exec node --import tsx src/main.ts"]
+
+volumes:
+  demo_pgdata:

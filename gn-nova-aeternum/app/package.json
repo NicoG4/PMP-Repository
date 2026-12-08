@@ -9,6 +9,7 @@
     "build": "pnpm --filter @nova/web build",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
-    "nova": "pnpm --filter @nova/server cli"
+    "nova": "pnpm --filter @nova/server cli",
+    "demo": "pnpm --filter @nova/server cli demo"
   }
 }

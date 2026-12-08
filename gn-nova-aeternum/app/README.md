@@ -10,6 +10,37 @@ Ce dossier contient le code du MVP décrit dans `../08-mvp.md` :
 
 Un scénario de démonstration complet est fourni dans `scenarios/mini-bal`.
 
+## Essayer en 5 minutes
+
+Il suffit d'avoir **Docker Desktop** (ou Docker + Compose) :
+
+```bash
+cd gn-nova-aeternum/app/deploy
+docker compose -f docker-compose.demo.yml up --build
+```
+
+Le premier lancement prend quelques minutes. Le terminal affiche ensuite un bloc **DÉMO PRÊTE** avec :
+
+- un **lien par personnage** (6 joueurs). Ouvrez-en un par navigateur, ou en fenêtre privée, pour jouer plusieurs rôles ;
+- la **régie** : `http://localhost:3000/regie`, identifiant `regie`, mot de passe `demo` ;
+- la **vue PNJ** (`/pnj`) et le lien de l'**écran TV**.
+
+Pour réafficher ces liens plus tard : `docker compose -f docker-compose.demo.yml logs app`. Pour tout effacer : `docker compose -f docker-compose.demo.yml down -v`.
+
+Déroulé conseillé :
+
+1. Ouvrez la régie et cliquez sur **Lancer la partie**.
+2. Dans Outils, ouvrez les **Étiquettes QR** (codes des objets et des lieux) et l'écran TV.
+3. Ouvrez deux joueurs. Scannez une étiquette, ou saisissez son code à 6 caractères dans « Saisir un code ». Affichez le badge d'un joueur (Profil → Afficher mon badge) et scannez-le avec l'autre.
+4. Depuis la régie, envoyez une diffusion, ouvrez un vote, passez au chapitre suivant, puis terminez la partie pour voir les épilogues.
+
+**Avec de vrais téléphones** (même Wi-Fi que l'ordinateur), relancez avec l'adresse IP de l'ordinateur :
+`DEMO_URL=http://192.168.1.20:3000 docker compose -f docker-compose.demo.yml up`. Faites d'abord un `down -v` pour régénérer les liens.
+
+Sur cette adresse en HTTP simple, la caméra intégrée à l'application est bloquée par les navigateurs : il faudrait HTTPS. Deux solutions restent possibles : scanner les QR avec l'appareil photo du téléphone, qui ouvre directement le bon écran, ou saisir les codes à la main.
+
+Sans Docker, avec Node 22, pnpm et PostgreSQL : `pnpm install`, puis `DATABASE_URL=… pnpm demo`, puis `pnpm dev:server` et `pnpm dev:web`. Les liens affichés pointent alors vers `localhost:5173`.
+
 ## Contenu
 
 | Dossier | Rôle |
