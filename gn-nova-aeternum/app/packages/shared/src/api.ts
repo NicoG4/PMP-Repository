@@ -58,6 +58,8 @@ export interface MeView {
   feed: FeedEntry[];
   currency: { name: string; symbol: string };
   camps: CampView[];
+  /** CAMP-05 : camp vainqueur, une fois la partie terminée. */
+  campWinner: string | null;
   /** CAMP-04 : peut-on encore prêter serment, et combien rapporte-t-il maintenant ? */
   oath: { open: boolean; gain: number; deadline: string | null };
   proposals: { id: string; from: ContactRef; campName: string; createdAt: string }[];
@@ -217,6 +219,8 @@ export interface ScanResult {
   progress: { mission: string; step: string }[];
   deductions: { id: string; title: string; body: string }[];
   contact: ContactView | null;
+  /** Badge scanné : permet d'enchaîner une action (payer, tenter, recruter). */
+  badgeCode?: string | null;
 }
 
 export interface ApiError {

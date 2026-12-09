@@ -230,3 +230,18 @@ details summary { cursor: pointer; }
 .tv-hero { text-align: center; padding-top: 15vh; }
 .tv-hero h1, .tv-title { font-size: 5vw; }
 .tv .overlay .content { max-width: 80vw; }
+
+/* --- Mécaniques politiques (backlog 12) --- */
+.gauge { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; margin-top: .3rem; }
+.gauge > i { height: 10px; border-radius: 2px; background: var(--bg-2); border: 1px solid var(--line); }
+.gauge > i.on { background: var(--accent); border-color: transparent; }
+.dice { margin: .6rem auto; width: 7.5rem; height: 7.5rem; border-radius: 1.2rem; display: grid; place-items: center;
+  font: 800 3.2rem var(--mono); border: 3px solid var(--line); background: var(--bg-2); }
+.dice.rolling { animation: dice-shake .14s linear infinite; }
+.dice.ok { border-color: var(--ok); color: var(--ok); }
+.dice.ko { border-color: var(--danger); color: var(--danger); }
+.dice-chance { font: 800 2.2rem var(--mono); color: var(--accent); }
+@keyframes dice-shake { 0% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } 100% { transform: rotate(-4deg); } }
+@media (prefers-reduced-motion: reduce) { .dice.rolling { animation: none; } }
+.tv-camps { display: grid; gap: 1.2rem; }
+.tv-camps .gauge > i { height: 22px; }

@@ -9,6 +9,9 @@ interface PlayerRow {
   id: string;
   real_name: string;
   icc: number;
+  reputation: number;
+  money: number;
+  camp: string | null;
   theme: string;
   last_seen_at: string | null;
   last_action_at: string | null;
@@ -55,6 +58,9 @@ export function Players() {
               <th>Personnage</th>
               <th>Joueur</th>
               <th>ICC</th>
+              <th>Camp</th>
+              <th>Æ</th>
+              <th>Rép.</th>
               <th>Factions</th>
               <th>Statuts</th>
               <th>Vu</th>
@@ -74,6 +80,9 @@ export function Players() {
                 </td>
                 <td>{p.real_name}</td>
                 <td className={`mono ${p.icc <= 2 ? "error" : ""}`}>{p.icc}</td>
+                <td className="small">{p.camp ?? <span className="muted">indécis</span>}</td>
+                <td className="mono">{p.money}</td>
+                <td className="mono">{p.reputation}</td>
                 <td className="small">{(p.factions ?? []).join(", ")}</td>
                 <td className="small">
                   {(p.statuses ?? []).map((s) => (
@@ -133,6 +142,10 @@ function PlayerPanel({ playerId }: { playerId: string }) {
           </div>
           <div className="row wrap" style={{ marginTop: ".3rem" }}>
             <span className="chip accent">ICC {m.icc}</span>
+            <span className="chip accent">★ {m.reputation}</span>
+            <span className="chip accent">
+              {m.money} {v.currency.symbol}
+            </span>
             <span className="chip">thème {m.theme}</span>
             {m.factions.map((f) => (
               <span key={f.id} className={`chip ${f.visibility === "secret" ? "warn" : ""}`}>
@@ -163,6 +176,24 @@ function PlayerPanel({ playerId }: { playerId: string }) {
           <button className="btn" onClick={() => npc("form_ok")}>ICC +1</button>
           <button className="btn" onClick={() => npc("icc_down")}>ICC −1</button>
         </div>
+        {role !== "npc" && (
+          <div className="row wrap">
+            {[
+              ["argent", 50, `+50 ${v.currency.symbol}`],
+              ["argent", -50, `−50 ${v.currency.symbol}`],
+              ["reputation", 5, "Réputation +5"],
+              ["reputation", -5, "Réputation −5"],
+            ].map(([type, delta, label]) => (
+              <button
+                key={String(label)}
+                className="btn"
+                onClick={() => run(() => sapi(`/api/gm/games/${gameId}/effects`, { body: { playerId, effects: [{ type, delta }], reason: "régie" } }))}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {role !== "npc" && (

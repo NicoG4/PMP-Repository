@@ -69,8 +69,8 @@ export function politicsRoutes(fastify: FastifyInstance, app: AppContext) {
     const body = attemptBody.parse(req.body);
     const client = await app.pool.connect();
     try {
-      // Calcul dans une transaction annulée : aucun effet.
-      await client.query("BEGIN READ ONLY");
+      // Calcul dans une transaction toujours annulée : aucun effet durable.
+      await client.query("BEGIN");
       const { settingsSchema } = await import("@nova/shared");
       const g = await client.query("SELECT settings FROM games WHERE id = $1", [gameId]);
       const ctx: any = {

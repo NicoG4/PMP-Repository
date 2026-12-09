@@ -8,6 +8,8 @@ import { GameError } from "../lib/errors";
 import { verifyMediaSig } from "../media/store";
 import { loginPlayer, loginStaff } from "./auth";
 import type { AppContext } from "./context";
+import { gaugeStep } from "@nova/shared";
+import { leader } from "../engine/conditions";
 
 /** Jeton de l'écran public (TV), dérivé de la partie. */
 export function tvKey(secret: string, gameId: string) {
@@ -71,9 +73,18 @@ export function publicRoutes(fastify: FastifyInstance, app: AppContext) {
     const factions = await q(
       app.pool,
       `SELECT f.name, f.color, s.influence_official AS influence FROM factions f JOIN faction_state s ON s.faction_id = f.id
-       WHERE f.game_id = $1 AND NOT f.is_hidden ORDER BY s.influence_official DESC`,
+       WHERE f.game_id = $1 AND NOT f.is_hidden AND NOT f.is_camp ORDER BY s.influence_official DESC`,
       [gameId],
     );
+    // CAMP-03 : jauges officielles des camps, par paliers ; vainqueur une fois la partie finie (jauge réelle).
+    const campRows = await q<{ name: string; color: string | null; official: number; real: number }>(
+      app.pool,
+      `SELECT f.name, f.color, s.influence_official AS official, s.influence_real AS real
+       FROM factions f JOIN faction_state s ON s.faction_id = f.id WHERE f.game_id = $1 AND f.is_camp ORDER BY f.name`,
+      [gameId],
+    );
+    const camps = campRows.map((c) => ({ name: c.name, color: c.color, gauge: gaugeStep(c.official) }));
+    const campWinner = game.status === "ended" ? leader(campRows.map((c) => ({ key: c.name, value: c.real }))) : null;
     const broadcasts = await q(
       app.pool,
       `SELECT id, kind, sender, title, body, fullscreen, sent_at FROM broadcasts
@@ -87,6 +98,6 @@ export function publicRoutes(fastify: FastifyInstance, app: AppContext) {
       [gameId],
     );
     const options = vote ? await q(app.pool, "SELECT id, label FROM vote_options WHERE vote_id = $1 ORDER BY ordinal", [vote.id]) : [];
-    return { game, factions, broadcasts, vote: vote ? { ...vote, options } : null };
+    return { game, factions, camps, campWinner, broadcasts, vote: vote ? { ...vote, options } : null };
   });
 }

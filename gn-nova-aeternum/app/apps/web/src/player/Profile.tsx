@@ -3,6 +3,7 @@ import { api } from "../lib/api";
 import { usePlayer } from "../lib/playerStore";
 import { useAction } from "../lib/useAsync";
 import { Avatar, QR, Section, Sheet, TIER_LABEL } from "../ui/common";
+import { StatusChips, WalletSection } from "./Politics";
 
 export function Profile() {
   const { me, refresh, logout } = usePlayer();
@@ -40,6 +41,7 @@ export function Profile() {
             </span>
           ))}
         </div>
+        <StatusChips me={me} />
         <button className="btn primary block" onClick={() => setBadge(true)}>
           Afficher mon badge
         </button>
@@ -78,6 +80,8 @@ export function Profile() {
           </div>
         </Section>
       )}
+
+      <WalletSection />
 
       <Section title="Photo">
         <div className="card stack">

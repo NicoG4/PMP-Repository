@@ -15,6 +15,7 @@ import type {
 import { gaugeStep, settingsSchema } from "@nova/shared";
 import { maybe, one, q, type Queryable } from "../db/db";
 import { isInElectorate } from "../engine/votes";
+import { leader } from "../engine/conditions";
 import type { PlayerFacts } from "../engine/conditions";
 
 /** Fabrique d'URL signées pour les médias (photos de joueurs, images). */
@@ -436,12 +437,22 @@ export async function buildMeView(db: Queryable, playerId: string, mediaUrl: Med
     feed,
     currency: pol.currency,
     camps: pol.camps,
+    campWinner:
+      game.status === "ended"
+        ? (campRowsWinner(factions) ?? null)
+        : null,
     oath: pol.oath,
     proposals: pol.proposals,
     wallet: pol.wallet,
     denunciationsToReview: pol.denunciationsToReview,
     myDenunciations: pol.myDenunciations,
   };
+}
+
+/** Camp vainqueur : jauge réelle la plus haute, sans égalité (même règle que la condition camp_gagnant). */
+function campRowsWinner(factions: any[]): string | null {
+  const key = leader(factions.filter((f) => f.is_camp).map((f) => ({ key: f.name, value: f.influence_real })));
+  return key;
 }
 
 interface PoliticsInput {

@@ -1,6 +1,7 @@
 import type { ScanResult } from "@nova/shared";
 import { Link } from "react-router-dom";
 import { Avatar } from "../ui/common";
+import { BadgeActions } from "./Politics";
 
 const ICON: Record<ScanResult["outcome"], string> = { success: "✓", failure: "✕", already: "↺", exhausted: "∅", self: "◉" };
 
@@ -22,6 +23,9 @@ export function ScanResultView({ r }: { r: ScanResult }) {
             </div>
           </div>
         </Link>
+      )}
+      {r.kind === "badge" && r.outcome === "success" && r.badgeCode && (
+        <BadgeActions badge={r.badgeCode} name={r.contact?.name ?? "ce citoyen"} />
       )}
       {r.granted.length > 0 && (
         <div className="card">

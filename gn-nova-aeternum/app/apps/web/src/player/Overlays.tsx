@@ -1,5 +1,5 @@
 import type { FeedEntry, ScanResult, VoteView } from "@nova/shared";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { uuid } from "../lib/api";
 import { usePlayer } from "../lib/playerStore";
 import { useAction } from "../lib/useAsync";
@@ -9,6 +9,11 @@ import { ScanResultView } from "./ScanResult";
 /** Notification forte ou plein écran (diffusion, déduction, statut…). */
 export function AlertOverlay({ entry, onClose }: { entry: FeedEntry; onClose: () => void }) {
   const theme = entry.theme ?? (entry.kind === "deduction" ? "official" : "");
+  useEffect(() => {
+    if (entry.level !== "strong") return;
+    const t = setTimeout(onClose, 6000);
+    return () => clearTimeout(t);
+  }, [entry.id, entry.level, onClose]);
   if (entry.level === "strong")
     return (
       <div className="toast" role="status" onClick={onClose}>

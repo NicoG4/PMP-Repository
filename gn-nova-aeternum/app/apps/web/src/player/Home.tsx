@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { usePlayer } from "../lib/playerStore";
 import { Empty, Section, STATUS_LABEL, remaining, timeAgo } from "../ui/common";
 import { Icon } from "../ui/icons";
+import { CampsCard, StatusChips } from "./Politics";
 
 export function Home() {
   const { me } = usePlayer();
@@ -17,6 +18,12 @@ export function Home() {
         <div className="card accent">
           <div className="small muted">Fin du Grand Bal</div>
           <h1>{me.game.endingTitle ?? "Le rideau tombe."}</h1>
+          {me.campWinner && (
+            <p>
+              <strong>Victoire : {me.campWinner}.</strong>{" "}
+              {m.camp ? (m.camp.name === me.campWinner ? "Votre camp l'emporte." : "Votre camp a perdu.") : "Vous étiez resté indécis."}
+            </p>
+          )}
           {me.game.endingBody && <p style={{ whiteSpace: "pre-wrap" }}>{me.game.endingBody}</p>}
         </div>
         {m.epilogue && (
@@ -42,6 +49,7 @@ export function Home() {
             <div style={{ fontSize: "1.6rem", fontWeight: 800, color: m.icc <= 2 ? "var(--danger)" : "var(--accent)" }}>{m.icc}</div>
           </div>
         </div>
+        <StatusChips me={me} />
         {m.statuses.length > 0 && (
           <div className="row wrap" style={{ marginTop: ".6rem" }}>
             {m.statuses.map((s) => (
@@ -53,6 +61,12 @@ export function Home() {
           </div>
         )}
       </div>
+
+      {me.camps.length > 0 && (
+        <Link to="/factions" className="link" style={{ display: "block", marginTop: "1rem", color: "inherit" }}>
+          <CampsCard me={me} />
+        </Link>
+      )}
 
       {pendingVotes.length > 0 && (
         <div className="card accent" style={{ marginTop: "1rem" }}>

@@ -1,4 +1,6 @@
 import { usePlayer } from "../lib/playerStore";
+import { Section } from "../ui/common";
+import { CampsSection, DenunciationsSection } from "./Politics";
 
 export function Factions() {
   const { me } = usePlayer();
@@ -7,6 +9,9 @@ export function Factions() {
   return (
     <div className="stack">
       <h1>Factions</h1>
+      <CampsSection />
+      <DenunciationsSection />
+      <Section title="Factions de la Cité">
       <p className="small muted">Influence publique, telle que mesurée par le Ministère.</p>
       {me.factions.map((f) => (
         <div key={f.id} className={`card ${mine.has(f.id) ? "accent" : ""}`}>
@@ -21,6 +26,7 @@ export function Factions() {
           </div>
         </div>
       ))}
+      </Section>
     </div>
   );
 }

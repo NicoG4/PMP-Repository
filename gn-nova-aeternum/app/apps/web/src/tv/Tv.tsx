@@ -7,6 +7,8 @@ import { remaining, useTick } from "../ui/common";
 interface TvState {
   game: { name: string; status: string; chapter: string | null; ending_title: string | null; ending_body: string | null };
   factions: { name: string; color: string | null; influence: number }[];
+  camps: { name: string; color: string | null; gauge: number }[];
+  campWinner: string | null;
   broadcasts: { id: string; kind: string; sender: string; title: string; body: string; fullscreen: boolean; sent_at: string }[];
   vote: {
     id: string;
@@ -72,11 +74,30 @@ export function Tv() {
       {g.status === "ended" && g.ending_title ? (
         <div className="tv-hero">
           <h1>{g.ending_title}</h1>
+          {state.campWinner && <h2>Victoire : {state.campWinner}</h2>}
           {g.ending_body && <p>{g.ending_body}</p>}
         </div>
       ) : (
         <div className="tv-grid">
           <section>
+            {state.camps.length > 0 && (
+              <div className="tv-camps" style={{ marginBottom: "2rem" }}>
+                <h2>La course des camps</h2>
+                {state.camps.map((c) => (
+                  <div key={c.name}>
+                    <div className="row">
+                      <span className="grow">{c.name}</span>
+                      <span className="mono">{c.gauge / 10} / 10</span>
+                    </div>
+                    <div className="gauge">
+                      {Array.from({ length: 10 }, (_, i) => (
+                        <i key={i} className={i < c.gauge / 10 ? "on" : ""} style={i < c.gauge / 10 ? { background: c.color ?? undefined } : undefined} />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
             <h2>Influence officielle</h2>
             {state.factions.map((f) => (
               <div key={f.name} className="tv-bar">

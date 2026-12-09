@@ -22,7 +22,8 @@ export function PlayerLayout() {
   const needTuto = !tutoDone && !localStorage.getItem(tutoKey);
   const restrained = me.me.statuses.find((s) => s.kind === "arrested" || s.kind === "ko");
   const openVote = me.votes.find((v) => v.state === "open" && v.eligible && !v.myOptionId && !postponed.has(v.id));
-  const alert = alerts[0];
+  // Une alerte plein écran passe avant les bandeaux (qui se ferment seuls).
+  const alert = alerts.find((a) => a.level === "fullscreen") ?? alerts[0];
   const openMissions = me.missions.filter((m) => m.status === "active").length;
 
   return (

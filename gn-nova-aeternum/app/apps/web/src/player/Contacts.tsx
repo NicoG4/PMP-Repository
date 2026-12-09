@@ -6,6 +6,7 @@ import { usePlayer } from "../lib/playerStore";
 import { useAction } from "../lib/useAsync";
 import { Avatar, Empty, Section, STATUS_LABEL, TAG_LABEL } from "../ui/common";
 import { Icon } from "../ui/icons";
+import { DenounceSection } from "./Politics";
 
 const LEVEL: Record<string, string> = { dossier: "Dossier complet", identified: "Identifié·e", glimpsed: "Aperçu·e", unknown: "Inconnu·e" };
 
@@ -127,6 +128,7 @@ export function ContactDetail() {
           {tag.error && <p className="error">{tag.error}</p>}
         </Section>
       )}
+      <DenounceSection c={c} />
       {relations.length > 0 && (
         <Section title="Relations connues">
           <div className="list">

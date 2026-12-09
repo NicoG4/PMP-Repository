@@ -79,7 +79,10 @@ export function playerRoutes(fastify: FastifyInstance, app: AppContext) {
           "SELECT p.character_id FROM players p WHERE p.game_id = $1 AND p.badge_code = upper($2)",
           [gameId, body.code.replace(/[^A-Za-z0-9]/g, "")],
         );
-        if (scanned) result.contact = await buildContact(app.pool, playerId, scanned.character_id, mediaUrl);
+        if (scanned) {
+          result.contact = await buildContact(app.pool, playerId, scanned.character_id, mediaUrl);
+          result.badgeCode = body.code.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+        }
       }
       return result;
     });

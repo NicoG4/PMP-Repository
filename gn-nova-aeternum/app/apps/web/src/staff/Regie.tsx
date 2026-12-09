@@ -5,6 +5,7 @@ import { Broadcasts } from "./Broadcasts";
 import { Dashboard } from "./Dashboard";
 import { StaffLogin } from "./Login";
 import { Players } from "./Players";
+import { Politics } from "./Politics";
 import { Requests } from "./Requests";
 import { sapi, StaffProvider, useStaff, useStaffData } from "./store";
 import { Votes } from "./Votes";
@@ -117,6 +118,7 @@ function RegieLayout() {
           </NavLink>
           <NavLink to={`${base}/diffusions`}>Diffusions</NavLink>
           <NavLink to={`${base}/votes`}>Votes</NavLink>
+          <NavLink to={`${base}/politique`}>Politique</NavLink>
         </nav>
         <div className="small muted" style={{ marginTop: "auto" }}>
           {name} ({role})
@@ -131,6 +133,7 @@ function RegieLayout() {
           <Route path="demandes" element={<Requests />} />
           <Route path="diffusions" element={<Broadcasts />} />
           <Route path="votes" element={<Votes />} />
+          <Route path="politique" element={<Politics />} />
           <Route path="*" element={<Navigate to={base} replace />} />
         </Routes>
       </main>
