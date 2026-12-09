@@ -133,7 +133,7 @@
 | `GM-04` | Régie : diffusions et votes | ✅ | P0 | S | |
 | `GM-05` | Impression des étiquettes QR | ✅ | P0 | S | |
 | `GM-06` | Inscription des joueurs depuis la régie | 📋 | P1 | M | Aujourd'hui en ligne de commande |
-| `GM-07` | Réglage des jauges et des camps depuis la régie | 💡 | P1 | S | Dépend de `CAMP-02` |
+| `GM-07` | Réglage des jauges et des camps depuis la régie | ✅ | P1 | S | Page Politique de la régie |
 | `GM-08` | Annuler une action précise | 🗓️ | P2 | M | V2 |
 | `GM-09` | Chronique de la soirée exportable | 🗓️ | P2 | M | V2 |
 | `GM-10` | Éditeur de scénario graphique | 🗓️ | P2 | XL | V3 |
@@ -150,47 +150,47 @@ Rien de ce qui suit n'est encore dans l'application. Source : [11 — Organigram
 
 | ID | Fonctionnalité | Statut | Prio | Taille | Dépend de | Notes |
 |---|---|---|---|---|---|---|
-| `CAMP-01` | Trois camps (Conseil, Réseau, Ombre), appartenance secrète | 📋 | P0 | M | | Validé |
-| `CAMP-02` | Calcul des jauges d'avancement par camp | ❓ | P0 | L | `CAMP-01` | Qu'est-ce qui rapporte combien ? |
-| `CAMP-03` | Affichage des jauges (TV, application), jauge officielle et vraie jauge | ❓ | P0 | M | `CAMP-02` | Par paliers ou exactes ? L'officielle peut-elle mentir ? |
-| `CAMP-04` | Serment : choix de camp définitif, bonus aux premiers ralliés, date limite | ❓ | P0 | M | `CAMP-01` | Jusqu'à quand peut-on rester indécis ? |
-| `CAMP-05` | Victoire et épilogues selon le camp gagnant | 📋 | P0 | M | `CAMP-02` | |
+| `CAMP-01` | Trois camps (Conseil, Réseau, Ombre), appartenance secrète | ✅ | P0 | M | | Livré |
+| `CAMP-02` | Calcul des jauges d'avancement par camp | ✅ | P0 | L | `CAMP-01` | Défaut D1 : chaque effet du scénario, serment, recrutement, dénonciation fondée fait bouger la jauge |
+| `CAMP-03` | Affichage des jauges (TV, application), jauge officielle et vraie jauge | ✅ | P0 | M | `CAMP-02` | Défaut D2 : paliers de 10 ; la régie peut gonfler la jauge officielle (propagande) |
+| `CAMP-04` | Serment : choix de camp définitif, bonus aux premiers ralliés, date limite | ✅ | P0 | M | `CAMP-01` | Défaut D3 : serment possible jusqu'au chapitre 2 ; gain 4/3/2 selon le chapitre |
+| `CAMP-05` | Victoire et épilogues selon le camp gagnant | ✅ | P0 | M | `CAMP-02` | Camp vainqueur affiché sur la TV et dans l'application ; épilogues à écrire (`STORY-05`) |
 | `CAMP-06` | Objectifs personnels (réussir sa soirée même si son camp perd) | 💡 | P1 | M | | |
 
 ### ECO — Économie
 
 | ID | Fonctionnalité | Statut | Prio | Taille | Dépend de | Notes |
 |---|---|---|---|---|---|---|
-| `ECO-01` | Monnaie et portefeuille | ❓ | P0 | M | | Nom de la monnaie ? |
-| `ECO-02` | Paiement entre joueurs par scan de badge, avec motif | 📋 | P0 | M | `ECO-01` | La scène de la bière |
+| `ECO-01` | Monnaie et portefeuille | ✅ | P0 | M | | Défaut D4 : « æternes » (Æ) ; 500 / 200 / 80 selon le rang |
+| `ECO-02` | Paiement entre joueurs par scan de badge, avec motif | ✅ | P0 | M | `ECO-01` | Livré |
 | `ECO-03` | Collecte de fonds (motif annoncé de vive voix) | 📋 | P1 | M | `ECO-01` | |
-| `ECO-04` | Registre des transactions et droits de lecture | ❓ | P1 | M | `ECO-02` | Qui peut le lire ? |
+| `ECO-04` | Registre des transactions et droits de lecture | 🔨 | P1 | M | `ECO-02` | Régie et capacité `lire_registre` côté serveur ; reste l'écran joueur |
 | `ECO-05` | Marché noir : achats d'objets, faux papiers, cautions | 💡 | P2 | M | `ECO-01` | |
 
 ### REP — Réputation et discours
 
 | ID | Fonctionnalité | Statut | Prio | Taille | Dépend de | Notes |
 |---|---|---|---|---|---|---|
-| `REP-01` | Réputation personnelle (gains et pertes) | 📋 | P0 | M | | Utilisée par `ACT-01` |
+| `REP-01` | Réputation personnelle (gains et pertes) | ✅ | P0 | M | | Défaut D5 : 60 / 45 / 30 selon le rang, de 0 à 100 |
 | `REP-02` | Vote de soutien après un discours (applaudimètre) | ❓ | P1 | S | `REP-01` | Vote anonyme ou non ? |
 
 ### ACT — Tentatives au dé
 
 | ID | Fonctionnalité | Statut | Prio | Taille | Dépend de | Notes |
 |---|---|---|---|---|---|---|
-| `ACT-01` | Moteur de tentatives : chance de 10 à 90 %, tirage, impossible de retenter | ❓ | P0 | L | `REP-01` | Combien de tentatives par chapitre ? |
-| `ACT-02` | Persuader et intimider | 📋 | P0 | M | `ACT-01` | |
-| `ACT-03` | Soudoyer | 📋 | P1 | S | `ACT-01`, `ECO-01` | |
-| `ACT-04` | Voler un objet ou de l'argent | 📋 | P0 | M | `ACT-01` | |
-| `ACT-05` | Écran de dé partagé sur les deux téléphones | ❓ | P1 | M | `ACT-01` | La cible voit-elle le dé ? |
+| `ACT-01` | Moteur de tentatives : chance de 10 à 90 %, tirage, impossible de retenter | ✅ | P0 | L | `REP-01` | Défaut D6 : 3 tentatives par chapitre, facteurs ci-dessous |
+| `ACT-02` | Persuader et intimider | ✅ | P0 | M | `ACT-01` | Livré |
+| `ACT-03` | Soudoyer | ✅ | P1 | S | `ACT-01`, `ECO-01` | Défaut D7 : en cas d'échec, la cible garde l'argent |
+| `ACT-04` | Voler un objet ou de l'argent | ✅ | P0 | M | `ACT-01` | Défaut D8 : un objet au hasard, ou 25 % de l'argent (300 Æ max) |
+| `ACT-05` | Écran de dé partagé sur les deux téléphones | 🔨 | P1 | M | `ACT-01` | Le dé roule chez celui qui tente ; la cible reçoit seulement le résultat |
 | `ACT-06` | Réussites et échecs critiques (1 et 100) | 💡 | P2 | S | `ACT-01` | |
 
 ### JUST — Dénonciation et neutralisation
 
 | ID | Fonctionnalité | Statut | Prio | Taille | Dépend de | Notes |
 |---|---|---|---|---|---|---|
-| `JUST-01` | Dénonciation : signalement puis confirmation | ❓ | P0 | M | `CAMP-01` | Qui confirme ? |
-| `JUST-02` | Neutralisation : actions bloquées pendant un temps | ❓ | P0 | M | `JUST-01` | Cellule, surveillance ou escorte ? Durée ? |
+| `JUST-01` | Dénonciation : signalement puis confirmation | ✅ | P0 | M | `CAMP-01` | Défaut D9 : confirmée par la régie ou un rôle ayant la capacité (le Capitaine dans la démo) |
+| `JUST-02` | Neutralisation : actions bloquées pendant un temps | ✅ | P0 | M | `JUST-01` | Défaut D10 : actions bloquées 10 à 15 min ; la forme réelle (cellule, surveillance, escorte) reste à choisir |
 | `JUST-03` | Libération : grâce, caution, évasion, fin de peine | 📋 | P1 | M | `JUST-02` | |
 | `JUST-04` | Marché « donne tes complices et tu sors » | 💡 | P2 | S | `JUST-02` | |
 | `JUST-05` | Pouvoirs du Renseignement (registre, identité secrète, surveillance) | ❓ | P1 | M | `ECO-04` | |
@@ -200,7 +200,7 @@ Rien de ce qui suit n'est encore dans l'application. Source : [11 — Organigram
 | ID | Fonctionnalité | Statut | Prio | Taille | Dépend de | Notes |
 |---|---|---|---|---|---|---|
 | `RECR-01` | Lettres d'avant-soirée dans l'application | ❓ | P1 | M | | 2 ou 3 lettres par citoyen ? |
-| `RECR-02` | Recrutement par scan de badge (déclenche le serment) | 📋 | P0 | M | `CAMP-04` | |
+| `RECR-02` | Recrutement par scan de badge (déclenche le serment) | ✅ | P0 | M | `CAMP-04` | Livré |
 | `RECR-03` | Promotion d'un citoyen en auxiliaire de la Garde | ❓ | P2 | S | `JUST-01` | Est-ce qu'on le garde ? |
 
 ### POW — Pouvoirs propres aux rôles
@@ -235,10 +235,29 @@ Rien de ce qui suit n'est encore dans l'application. Source : [11 — Organigram
 
 ---
 
+## Décisions prises par défaut (à valider)
+
+Pour avancer, j'ai développé avec ces choix. Chacun se change en une ligne de réglage du scénario : dites simplement « D6 : 2 tentatives ».
+
+| Réf. | Sujet | Choix par défaut |
+|---|---|---|
+| D1 | Ce qui fait avancer une jauge | Effets prévus par le scénario, serments, recrutements, dénonciations fondées (+4 au camp de l'ordre, −2 au camp du dénoncé) |
+| D2 | Affichage des jauges | Par paliers de 10. La régie peut gonfler la jauge officielle du Conseil (propagande) |
+| D3 | Serment | Possible jusqu'à la fin du chapitre 2. Rapporte 4, 3 puis 2 points selon le chapitre. Un dé ne peut jamais faire changer de camp |
+| D4 | Monnaie | « æternes » (Æ). 500 pour un rôle majeur, 200 secondaire, 80 citoyen |
+| D5 | Réputation | De 0 à 100. Départ 60, 45 ou 30 selon le rang |
+| D6 | Tentatives | 3 par chapitre. Un échec est définitif sur la même cible et la même action |
+| D7 | Calcul de la chance | Base : persuader 50 %, intimider 45 %, soudoyer et voler 40 %. Écart de réputation ÷ 2, rang de la cible (−15 majeur, −5 secondaire), relation (+10 allié, −10 méfiant), levier compromettant +20 pour intimider, +1 % par 10 Æ offerts (40 max), cible neutralisée +20 pour voler. Toujours entre 10 et 90 % |
+| D8 | Échec d'un pot-de-vin | La cible garde l'argent, et le paiement reste au registre |
+| D9 | Vol | Un objet au hasard, ou 25 % de l'argent (300 Æ max). La cible n'est prévenue qu'en cas d'échec |
+| D10 | Dénonciation | Il faut avoir identifié la personne. Confirmée par la régie ou un rôle désigné. Fondée : dénoncé neutralisé, dénonciateur +5 réputation. Infondée : dénonciateur −10 réputation |
+| D11 | Neutralisation | Ne peut plus scanner, payer, voter, tenter ni recruter pendant 10 à 15 minutes, puis immunité. La forme réelle reste à décider |
+
+---
+
 ## Ordre conseillé pour la suite
 
-1. **Décisions** : répondre aux ❓ de `CAMP`, `ACT` et `JUST`. Ce sont eux qui créent la tension du jeu.
-2. **Socle des nouvelles mécaniques** : `CAMP-01`, `REP-01`, `ECO-01`, `ECO-02`.
-3. **Le cœur de la tension** : `CAMP-02` à `CAMP-04`, `ACT-01` à `ACT-04`, `JUST-01` et `JUST-02`.
-4. **En parallèle, côté narratif** : `STORY-02` puis `STORY-03`.
-5. **Avant toute soirée** : `OPS-02`, `OPS-03`, `OPS-04`.
+1. **Valider ou corriger** les décisions D1 à D11 ci-dessus.
+2. **Compléter les mécaniques** : `JUST-03` (libération), `ECO-03` (collectes), `ECO-04` (registre côté joueur), `REP-02` (applaudimètre).
+3. **Côté narratif** : `RECR-01` (lettres), `POW` (pouvoirs par rôle), `STORY-02` puis `STORY-03`.
+4. **Avant toute soirée** : `OPS-02`, `OPS-03`, `OPS-04` (hébergement, reporté pour l'instant).
