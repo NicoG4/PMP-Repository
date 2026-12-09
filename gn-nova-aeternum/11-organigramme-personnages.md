@@ -1,6 +1,6 @@
 # 11 — Organigramme des personnages (brouillon à valider)
 
-> **Statut : brouillon v0.2.** Travail sur le fond uniquement. Rien n'est encore intégré à l'application ; on le fera une fois ce document validé.
+> **Statut : brouillon v0.3.** Travail sur le fond uniquement. Rien n'est encore intégré à l'application ; on le fera une fois ce document validé.
 > Les noms sont des **types de personnages**, pas encore des personnages écrits. Base : **24 joueurs**.
 
 ## Vue d'ensemble
@@ -78,7 +78,7 @@ Légende : trait plein = hiérarchie ou dépendance ; pointillés = influence, r
 
 **Principe :** à la fin de la soirée, **le camp qui a le plus avancé vers son objectif gagne**. Tout le monde ne commence pas dans un camp : beaucoup doivent **choisir avec qui marcher**, en regardant qui est en train de gagner. Et ce choix est **définitif**.
 
-### Les trois camps
+### Les trois camps (validé)
 
 | Camp | Objectif | Qui y est dès le départ | Qui peut le rejoindre |
 |---|---|---|---|
@@ -117,22 +117,64 @@ Ce qui fait avancer chaque jauge :
 - **Date limite** : à la fin du chapitre 2 (à caler), ceux qui n'ont pas choisi restent **spectateurs** : ils ne peuvent pas gagner avec un camp, seulement réussir leurs objectifs personnels.
 - L'appartenance reste **secrète** : personne ne voit dans l'application à quel camp appartient un autre joueur.
 
-### Dénoncer et neutraliser
+### Dénoncer et neutraliser (forme à décider)
 
 Annoncer « je suis rebelle » est dangereux, car on peut être dénoncé.
 
 1. **Dénoncer** : n'importe qui peut signaler un joueur à la Garde, en vrai ou dans l'application.
 2. **Vérifier** : la dénonciation doit être confirmée par le Ministre du Renseignement, le Capitaine, ou une preuve (indice, transaction du registre, objet trouvé sur lui).
-3. **Arrêter** : un joueur arrêté va **en cellule** (un lieu physique) et est **neutralisé** pendant un temps :
-   - il ne peut plus scanner, payer, voter ni recruter ;
-   - il continue de jouer : il parle, se fait interroger, négocie.
-4. **Sortir** : grâce du Gouverneur, caution payée à la Banque, évasion organisée par son camp, capitaine corrompu, ou simple fin de la peine (par exemple 15 minutes).
-5. **Le marché** : en cellule, on peut lui proposer « donne tes complices et tu sors ». Il reste dans son camp (le serment est définitif), mais il trahit ses amis : une trahison sans changer de camp.
+3. **Neutraliser** : le joueur confirmé est freiné pendant un temps : il ne peut plus scanner, payer, voter ni recruter. Il continue de parler et de négocier.
+4. **En sortir** : grâce du Gouverneur, caution, aide de son camp, garde corrompu, ou simple fin de la peine.
 
-Les garde-fous :
+Trois formes possibles pour la neutralisation, à choisir :
+
+| Forme | En vrai | Pour | Contre |
+|---|---|---|---|
+| **La cellule** | Le joueur va dans un lieu précis | Très visuel, crée des scènes (interrogatoire, évasion) | Le joueur est isolé de la fête |
+| **Sous surveillance** | Il reste où il veut, avec un brassard ou un badge rouge ; l'application bloque ses actions | Il reste dans la soirée ; tout le monde sait qu'il est suspect | Moins spectaculaire |
+| **Sous escorte** | Un garde (PNJ ou joueur) le suit partout | Drôle, crée du jeu pour les gardes | Demande des gardes disponibles |
+
+Les garde-fous, quelle que soit la forme :
 - **Une fausse dénonciation coûte cher** : réputation perdue, et le dénonciateur peut lui-même être soupçonné.
 - **Pas d'élimination** : un joueur n'est jamais sorti du jeu, seulement freiné.
-- Arrêter un rebelle fait avancer la jauge du Conseil ; libérer un prisonnier fait avancer celle de son camp.
+- **Le marché** : on peut proposer au joueur neutralisé « donne tes complices et tu es libéré ». Il reste dans son camp (le serment est définitif), mais il trahit ses amis.
+- Neutraliser un rebelle fait avancer la jauge du Conseil ; libérer un membre fait avancer celle de son camp.
+
+### Forcer la main : les tentatives
+
+Quand quelqu'un ne lâche rien en discutant, on peut **tenter sa chance** dans l'application. Le hasard tranche, mais les chances dépendent de qui on est.
+
+**Quatre tentatives possibles :**
+
+| Tentative | Ce qu'on obtient si ça marche | Ce que ça coûte si ça rate |
+|---|---|---|
+| **Persuader** | La cible doit faire une chose précise demandée : répondre honnêtement à une question, remettre un objet, voter dans un sens, quitter son poste | Rien de plus que l'échec |
+| **Intimider** | Pareil, mais on s'appuie sur la peur (un secret sur la cible, une arme, son rang) | On perd de la réputation, la cible est prévenue |
+| **Soudoyer** | Pareil, en payant : plus on met d'argent, plus la chance monte | L'argent est perdu, et la transaction reste dans le registre |
+| **Voler** | Un objet ou de l'argent de la cible, transféré automatiquement | La cible est prévenue (« X a tenté de vous voler ») et peut le dénoncer avec preuve |
+
+**Comment ça se passe en vrai :**
+1. On discute d'abord. Si la cible refuse, on annonce : « je tente ».
+2. On scanne son badge, on choisit la tentative et on dit précisément ce qu'on veut.
+3. L'application affiche la chance de réussite, par exemple « 65 % ».
+4. On confirme : le dé roule **en même temps sur les deux téléphones**.
+5. Si ça réussit, la cible joue le jeu et obéit. Pour un vol, l'objet change de main tout seul.
+
+**Ce qui fait monter ou baisser la chance :**
+- **la réputation** de chacun : un notable persuade plus facilement qu'un inconnu ;
+- **la relation** : on persuade mieux un allié qu'un rival ;
+- **l'argent** offert (pour soudoyer) ;
+- **un levier** : un indice compromettant sur la cible donne un gros bonus pour l'intimider ;
+- **le rang** : les rôles majeurs résistent mieux ;
+- **la protection** : un garde du corps, ou un lieu protégé, rend le vol plus difficile.
+
+La chance reste toujours **entre 10 % et 90 %** : rien n'est jamais garanti, rien n'est jamais impossible.
+
+**Les règles qui empêchent les abus :**
+- **Un échec est définitif** : on ne peut plus retenter la même chose sur la même personne de la soirée.
+- **Nombre limité de tentatives** : par exemple 3 par chapitre, pour que chacune compte.
+- **Ce qu'un dé ne peut pas forcer** : changer de camp (le serment est définitif) ; révéler son camp (à décider) ; et rien qui mette quelqu'un mal à l'aise dans la vraie vie.
+- **Réussites et échecs critiques** (option) : un 1 ou un 100 provoquent un effet spécial, comme un vol réussi sans que personne ne le sache, ou une tentative ratée qui alerte la Garde.
 
 ### Ce que ça change pour chaque groupe
 
@@ -242,6 +284,7 @@ Le Réseau **grossit pendant la soirée** : son nombre de membres en fin de part
 | **Dénoncer** | Signaler quelqu'un à la Garde | Si c'est confirmé : arrestation et jauge du Conseil qui avance ; si c'est faux : le dénonciateur perd en réputation |
 | **Prendre un objet** | Le prendre physiquement et le scanner | Changement de possession |
 | **Recruter** | Convaincre, puis faire scanner une proposition | Serment prêté : camp choisi, définitif et secret |
+| **Tenter** (persuader, intimider, soudoyer, voler) | Discuter d'abord, puis lancer le dé dans l'application | Réussite : la cible obéit ; échec : impossible de retenter sur elle |
 | **Voter** | Bulletin dans l'application | Résultat officiel… éventuellement truqué |
 
 ## 7. Deux façons de gagner de l'influence
@@ -273,8 +316,9 @@ Les gardes de base et le marchand peuvent être tenus par des **PNJ** (organisat
 4. **Le Trésorier** : rôle à part entière, ou le registre revient seulement au Renseignement ?
 5. **Les auxiliaires de la Garde** : un citoyen peut vraiment être promu en cours de soirée ?
 6. **Un religieux, un artiste, un médecin ?** D'autres figures du peuple ou des relais à ajouter ?
-7. **Trois camps** (Conseil, Réseau, Ombre) ou seulement deux ?
-8. **Les jauges** : approximatives par paliers, ou chiffres exacts ? Et la jauge officielle peut-elle mentir ?
-9. **Le serment** : jusqu'à quand peut-on rester indécis ? Les indécis peuvent-ils gagner quelque chose ?
-10. **L'arrestation** : combien de temps en cellule ? Qui peut confirmer une dénonciation ?
-11. **L'Émissaire** : simple électron libre, ou quatrième camp caché (par exemple « ouvrir le dôme ») ?
+7. **Les jauges** : approximatives par paliers, ou chiffres exacts ? Et la jauge officielle peut-elle mentir ?
+8. **Le serment** : jusqu'à quand peut-on rester indécis ? Les indécis peuvent-ils gagner quelque chose ?
+9. **La neutralisation** : cellule, surveillance ou escorte ? Pour combien de temps ? Qui confirme une dénonciation ?
+10. **L'Émissaire** : simple électron libre, ou quatrième camp caché (par exemple « ouvrir le dôme ») ?
+11. **Les tentatives** : combien par chapitre ? Peut-on forcer quelqu'un à révéler son camp ?
+12. **Le dé** : visible par la cible (les deux téléphones) ou seulement par celui qui tente ?
