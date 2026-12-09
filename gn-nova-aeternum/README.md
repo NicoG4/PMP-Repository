@@ -19,7 +19,8 @@ Dossier de conception de référence (itération 1) pour un jeu grandeur nature 
 | 08 | [MVP V1](08-mvp-v1.md) | Périmètre minimal exact, priorités, ce qui attend |
 | 09 | [Roadmap](09-roadmap.md) | V1, V2, V3, estimations, jalons, plan de test |
 | 10 | [État du scénario](10-etat-du-scenario.md) | Où en sont les rôles et l'histoire, décisions à prendre |
-| 11 | [Organigramme des personnages](11-organigramme-personnages.md) | Brouillon : types de personnages, voies, actions, liens |
+| 11 | [Organigramme des personnages](11-organigramme-personnages.md) | Brouillon v0.3 : types de personnages, trois camps, jauges, serment, tentatives au dé, dénonciation |
+| 12 | [Backlog des fonctionnalités](12-backlog-fonctionnalites.md) | Tableau de suivi : chaque fonctionnalité a un identifiant (ex. `ECO-02`), un statut et une priorité |
 
 ## Les 10 décisions structurantes (résumé)
 
