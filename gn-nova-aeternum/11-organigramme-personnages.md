@@ -312,13 +312,12 @@ Les gardes de base et le marchand peuvent être tenus par des **PNJ** (organisat
 
 1. **Le grand secret** : on garde l'idée d'un « dehors » habité, ou autre chose ? (Chaque ministre en connaît un morceau.)
 2. **L'épouse du Gouverneur** : quel agenda caché ? Lui succéder, le protéger, le trahir ?
-3. **L'Émissaire** : pacifique, menaçant, ou double ?
+3. **L'Émissaire** : pacifique, menaçant, ou double ? Simple électron libre, ou quatrième camp caché (par exemple « ouvrir le dôme ») ?
 4. **Le Trésorier** : rôle à part entière, ou le registre revient seulement au Renseignement ?
 5. **Les auxiliaires de la Garde** : un citoyen peut vraiment être promu en cours de soirée ?
 6. **Un religieux, un artiste, un médecin ?** D'autres figures du peuple ou des relais à ajouter ?
 7. **Les jauges** : approximatives par paliers, ou chiffres exacts ? Et la jauge officielle peut-elle mentir ?
 8. **Le serment** : jusqu'à quand peut-on rester indécis ? Les indécis peuvent-ils gagner quelque chose ?
 9. **La neutralisation** : cellule, surveillance ou escorte ? Pour combien de temps ? Qui confirme une dénonciation ?
-10. **L'Émissaire** : simple électron libre, ou quatrième camp caché (par exemple « ouvrir le dôme ») ?
-11. **Les tentatives** : combien par chapitre ? Peut-on forcer quelqu'un à révéler son camp ?
-12. **Le dé** : visible par la cible (les deux téléphones) ou seulement par celui qui tente ?
+10. **Les tentatives** : combien par chapitre ? Peut-on forcer quelqu'un à révéler son camp ?
+11. **Le dé** : visible par la cible (les deux téléphones) ou seulement par celui qui tente ?
