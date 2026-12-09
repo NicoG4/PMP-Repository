@@ -18,6 +18,7 @@ Dossier de conception de référence (itération 1) pour un jeu grandeur nature 
 | 07 | [Étude Bluetooth et proximité](07-bluetooth-proximite.md) | PWA / Android / iOS, BLE, NFC, recommandation |
 | 08 | [MVP V1](08-mvp-v1.md) | Périmètre minimal exact, priorités, ce qui attend |
 | 09 | [Roadmap](09-roadmap.md) | V1, V2, V3, estimations, jalons, plan de test |
+| 10 | [État du scénario](10-etat-du-scenario.md) | Où en sont les rôles et l'histoire, décisions à prendre |
 
 ## Les 10 décisions structurantes (résumé)
 
