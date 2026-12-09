@@ -1,13 +1,15 @@
 # 11 — Organigramme des personnages (brouillon à valider)
 
-> **Statut : brouillon v0.1.** Travail sur le fond uniquement. Rien n'est encore intégré à l'application ; on le fera une fois ce document validé.
+> **Statut : brouillon v0.2.** Travail sur le fond uniquement. Rien n'est encore intégré à l'application ; on le fera une fois ce document validé.
 > Les noms sont des **types de personnages**, pas encore des personnages écrits. Base : **24 joueurs**.
 
 ## Vue d'ensemble
 
 ![Organigramme (version téléphone)](img/11-organigramme.png)
 
-Cinq groupes :
+Cinq groupes de personnages, mais **trois camps** qui s'affrontent pour la victoire (voir « Le cœur du jeu : la course des camps » juste après le schéma).
+
+Les cinq groupes :
 
 1. **Le Pouvoir** : le Conseil de l'Unité, une oligarchie qui tient les secteurs vitaux.
 2. **Les Relais** : ceux qui exécutent, informent ou savent, entre le pouvoir et le peuple.
@@ -69,6 +71,82 @@ flowchart TD
 ```
 
 Légende : trait plein = hiérarchie ou dépendance ; pointillés = influence, rivalité ou tentative de rapprochement.
+
+---
+
+## Le cœur du jeu : la course des camps
+
+**Principe :** à la fin de la soirée, **le camp qui a le plus avancé vers son objectif gagne**. Tout le monde ne commence pas dans un camp : beaucoup doivent **choisir avec qui marcher**, en regardant qui est en train de gagner. Et ce choix est **définitif**.
+
+### Les trois camps
+
+| Camp | Objectif | Qui y est dès le départ | Qui peut le rejoindre |
+|---|---|---|---|
+| **Le Conseil** (l'ordre) | Que le mensonge tienne et que la rébellion soit écrasée | Gouverneur, Épouse | Ministres et relais « loyaux », journaliste « propagande », citoyens qui « grimpent » |
+| **Le Réseau** (la vérité) | Révéler le grand secret et faire tomber le Conseil | Chef de cellule, Recruteur, Pirate | Ministres « ralliés », capitaine « déserteur », journaliste « scoop », citoyens qui « résistent » |
+| **L'Ombre** (l'argent) | S'enrichir et contrôler les secteurs, quel que soit le régime | Contrebandier, Marchand | Ministres et relais « corrompus », citoyens qui « profitent » |
+
+Les voies déjà prévues pour chaque personnage correspondent donc à un camp : **Loyal = Conseil, Rallié = Réseau, Corrompu = Ombre**.
+
+Pourquoi un troisième camp : avec seulement deux camps, tout se résume à « pour ou contre le Gouverneur ». L'Ombre donne une vraie place à ceux qui trahissent pour de l'argent, et crée des alliances de circonstance (l'Ombre peut financer les rebelles un moment, puis les vendre).
+
+*L'Émissaire reste à part pour l'instant : il pourrait être un quatrième camp caché (voir questions ouvertes).*
+
+### Les jauges : voir qui gagne
+
+Chaque camp a une **jauge d'avancement**, affichée sur l'écran TV et dans l'application.
+
+Ce qui fait avancer chaque jauge :
+
+| Conseil | Réseau | Ombre |
+|---|---|---|
+| Rebelles arrêtés | Fragments du secret révélés publiquement | Argent accumulé par le camp |
+| Votes gagnés, discours applaudis | Membres recrutés | Objets précieux détenus |
+| Objets sensibles confisqués | Diffusions pirates réussies | Secteurs « achetés » (ministres corrompus) |
+| Fragments du secret détruits ou étouffés | Lieux ou accès pris | Dettes et chantages en cours |
+
+**Le doute est voulu.** Pour que le choix reste difficile :
+- les jauges s'affichent **par paliers** (une barre approximative), pas en chiffres exacts ;
+- **la jauge du Conseil diffusée sur la TV est l'officielle**, donc potentiellement gonflée par la propagande (journaliste, Écho Officiel). Le Pirate peut afficher la « vraie » jauge par une diffusion pirate.
+
+### Choisir son camp : un serment définitif
+
+- Au début, les citoyens et une partie des relais sont **indécis**. Ils peuvent agir, parler, vendre des informations, mais ne marquent aucun point.
+- Pour rejoindre un camp, il faut **prêter serment** : accepter une lettre ou une proposition de recrutement (scan du badge d'un recruteur, signature d'un pacte). **C'est irréversible.**
+- **Rejoindre tôt rapporte plus** : chaque membre fait avancer la jauge de son camp, et les premiers ralliés comptent davantage que ceux qui arrivent quand l'issue est presque jouée. Attendre est plus sûr, mais rapporte moins.
+- **Date limite** : à la fin du chapitre 2 (à caler), ceux qui n'ont pas choisi restent **spectateurs** : ils ne peuvent pas gagner avec un camp, seulement réussir leurs objectifs personnels.
+- L'appartenance reste **secrète** : personne ne voit dans l'application à quel camp appartient un autre joueur.
+
+### Dénoncer et neutraliser
+
+Annoncer « je suis rebelle » est dangereux, car on peut être dénoncé.
+
+1. **Dénoncer** : n'importe qui peut signaler un joueur à la Garde, en vrai ou dans l'application.
+2. **Vérifier** : la dénonciation doit être confirmée par le Ministre du Renseignement, le Capitaine, ou une preuve (indice, transaction du registre, objet trouvé sur lui).
+3. **Arrêter** : un joueur arrêté va **en cellule** (un lieu physique) et est **neutralisé** pendant un temps :
+   - il ne peut plus scanner, payer, voter ni recruter ;
+   - il continue de jouer : il parle, se fait interroger, négocie.
+4. **Sortir** : grâce du Gouverneur, caution payée à la Banque, évasion organisée par son camp, capitaine corrompu, ou simple fin de la peine (par exemple 15 minutes).
+5. **Le marché** : en cellule, on peut lui proposer « donne tes complices et tu sors ». Il reste dans son camp (le serment est définitif), mais il trahit ses amis : une trahison sans changer de camp.
+
+Les garde-fous :
+- **Une fausse dénonciation coûte cher** : réputation perdue, et le dénonciateur peut lui-même être soupçonné.
+- **Pas d'élimination** : un joueur n'est jamais sorti du jeu, seulement freiné.
+- Arrêter un rebelle fait avancer la jauge du Conseil ; libérer un prisonnier fait avancer celle de son camp.
+
+### Ce que ça change pour chaque groupe
+
+- **Le Pouvoir** : le Gouverneur et l'Épouse sont liés au Conseil. Les ministres ont un serment à prêter, et le Conseil ne sait pas lesquels l'ont trahi.
+- **Les Relais** : ils sont les plus courtisés, car chacun vaut beaucoup pour le camp qui l'obtient.
+- **Le Peuple** : c'est lui qui fait basculer la partie. Il observe les jauges, reçoit les lettres et choisit au bon moment.
+- **Les Rebelles** : ils doivent recruter sans se faire repérer. Chaque recrue est un risque.
+- **Les Électrons libres** : ils vendent à tous, mais leur camp a aussi besoin de gagner.
+
+### Fin de partie
+
+- Le camp le plus avancé gagne. Ses membres partagent la victoire, même ceux qui ont passé la fin de soirée en cellule.
+- Chaque joueur a aussi des **objectifs personnels**. Un joueur du camp perdant peut réussir sa soirée (sauver quelqu'un, obtenir un scoop, devenir riche).
+- L'épilogue raconte ce que devient le dôme selon le camp vainqueur, et le destin de chaque personnage.
 
 ---
 
@@ -161,9 +239,9 @@ Le Réseau **grossit pendant la soirée** : son nombre de membres en fin de part
 | **Payer / corrompre** | Proposer un verre, un service, de l'argent | Transaction dans le **registre** |
 | **Lancer une collecte** | Faire un appel aux dons, avec un motif annoncé de vive voix (vrai ou faux) | Collecte dans le registre |
 | **Discourir** | Prendre la parole devant la salle | Vote de soutien : réputation de l'orateur et de sa faction |
-| **Dénoncer** | Signaler quelqu'un à la Garde | Le dénonciateur gagne en réputation auprès du pouvoir |
+| **Dénoncer** | Signaler quelqu'un à la Garde | Si c'est confirmé : arrestation et jauge du Conseil qui avance ; si c'est faux : le dénonciateur perd en réputation |
 | **Prendre un objet** | Le prendre physiquement et le scanner | Changement de possession |
-| **Recruter** | Convaincre, puis faire scanner une proposition | Changement de faction (secret) |
+| **Recruter** | Convaincre, puis faire scanner une proposition | Serment prêté : camp choisi, définitif et secret |
 | **Voter** | Bulletin dans l'application | Résultat officiel… éventuellement truqué |
 
 ## 7. Deux façons de gagner de l'influence
@@ -195,3 +273,8 @@ Les gardes de base et le marchand peuvent être tenus par des **PNJ** (organisat
 4. **Le Trésorier** : rôle à part entière, ou le registre revient seulement au Renseignement ?
 5. **Les auxiliaires de la Garde** : un citoyen peut vraiment être promu en cours de soirée ?
 6. **Un religieux, un artiste, un médecin ?** D'autres figures du peuple ou des relais à ajouter ?
+7. **Trois camps** (Conseil, Réseau, Ombre) ou seulement deux ?
+8. **Les jauges** : approximatives par paliers, ou chiffres exacts ? Et la jauge officielle peut-elle mentir ?
+9. **Le serment** : jusqu'à quand peut-on rester indécis ? Les indécis peuvent-ils gagner quelque chose ?
+10. **L'arrestation** : combien de temps en cellule ? Qui peut confirmer une dénonciation ?
+11. **L'Émissaire** : simple électron libre, ou quatrième camp caché (par exemple « ouvrir le dôme ») ?
