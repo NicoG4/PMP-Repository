@@ -32,6 +32,15 @@ export interface MeView {
     consentPhoto: boolean;
     factions: { id: string; key: string; name: string; visibility: "public" | "secret" }[];
     statuses: { kind: StatusKind; expiresAt: string | null }[];
+    /** REP-01 */
+    reputation: number;
+    /** ECO-01 */
+    money: number;
+    /** CAMP-01 : camp juré (secret), null si indécis. */
+    camp: { id: string; key: string; name: string } | null;
+    capabilities: string[];
+    /** ACT-01 : tentatives restantes pour le chapitre en cours. */
+    attemptsLeft: number;
     brief: string | null;
     objectives: string[];
     secrets: { chapter: string; text: string }[];
@@ -47,6 +56,65 @@ export interface MeView {
   factions: { id: string; key: string; name: string; motto: string | null; color: string | null; influence: number }[];
   votes: VoteView[];
   feed: FeedEntry[];
+  currency: { name: string; symbol: string };
+  camps: CampView[];
+  /** CAMP-04 : peut-on encore prêter serment, et combien rapporte-t-il maintenant ? */
+  oath: { open: boolean; gain: number; deadline: string | null };
+  proposals: { id: string; from: ContactRef; campName: string; createdAt: string }[];
+  wallet: WalletEntry[];
+  denunciationsToReview: DenunciationView[];
+  myDenunciations: DenunciationView[];
+}
+
+export interface CampView {
+  id: string;
+  key: string;
+  name: string;
+  motto: string | null;
+  color: string | null;
+  objective: string | null;
+  /** Jauge officielle, par paliers de 10. */
+  gauge: number;
+  /** Vraie jauge (paliers), visible avec l'interface du Réseau ; null sinon. */
+  realGauge: number | null;
+  mine: boolean;
+}
+
+export interface WalletEntry {
+  id: number;
+  at: string;
+  /** Positif : reçu ; négatif : versé. */
+  amount: number;
+  motive: string;
+  other: string | null;
+  kind: string;
+}
+
+export interface DenunciationView {
+  id: string;
+  accuser: string;
+  accused: string;
+  campName: string;
+  reason: string;
+  state: string;
+  createdAt: string;
+}
+
+export interface AttemptPreview {
+  chance: number;
+  factors: { label: string; value: number }[];
+  attemptsLeft: number;
+  target: string;
+}
+
+export interface AttemptResult {
+  kind: string;
+  roll: number;
+  chance: number;
+  success: boolean;
+  outcome: string;
+  target: string;
+  attemptsLeft: number;
 }
 
 export interface MissionView {

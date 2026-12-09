@@ -9,6 +9,12 @@ settings:
   ko_minutes: 3
   arrest_minutes: 5
   immunity_minutes: 25
+  # Mécaniques politiques (backlog 12)
+  order_camp: conseil            # gagne des points à chaque dénonciation fondée
+  oath_deadline_chapter: 2       # on peut prêter serment jusqu'à l'acte II inclus
+  oath_gain_by_chapter: [4, 3, 2]
+  attempts_per_chapter: 3
+  neutralization_minutes: 10
 
 flags:
   etat_urgence: false

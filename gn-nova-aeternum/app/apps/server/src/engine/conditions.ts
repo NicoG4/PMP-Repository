@@ -14,6 +14,10 @@ export interface PlayerFacts {
   clues: Set<string>;
   items: Set<string>;
   statuses: Set<StatusKind>;
+  reputation: number;
+  money: number;
+  /** Clé du camp (CAMP-01), null si indécis. */
+  camp: string | null;
 }
 
 export interface WorldFacts {
@@ -21,6 +25,8 @@ export interface WorldFacts {
   flags: Record<string, unknown>;
   influence: Record<string, number>;
   voteWinners: Record<string, string>;
+  /** Camp en tête (jauge réelle la plus haute, sans égalité), null sinon. */
+  winningCamp: string | null;
 }
 
 export function evaluate(cond: Condition | undefined | null, world: WorldFacts, player: PlayerFacts | null): boolean {
@@ -38,6 +44,7 @@ export function evaluate(cond: Condition | undefined | null, world: WorldFacts, 
   }
   if ("influence_min" in cond) return (world.influence[cond.influence_min.faction] ?? 0) >= cond.influence_min.valeur;
   if ("vote_gagnant" in cond) return world.voteWinners[cond.vote_gagnant.vote] === cond.vote_gagnant.option;
+  if ("camp_gagnant" in cond) return world.winningCamp === cond.camp_gagnant;
   if (!player) return false;
   if ("faction_est" in cond) return player.factions.has(cond.faction_est);
   if ("faction_secrete_est" in cond) return player.secretFactions.has(cond.faction_secrete_est);
@@ -47,6 +54,10 @@ export function evaluate(cond: Condition | undefined | null, world: WorldFacts, 
   if ("icc_min" in cond) return player.icc >= cond.icc_min;
   if ("est_personnage" in cond) return player.characterKey === cond.est_personnage;
   if ("niveau_joueur" in cond) return player.tier === cond.niveau_joueur;
+  if ("reputation_min" in cond) return player.reputation >= cond.reputation_min;
+  if ("argent_min" in cond) return player.money >= cond.argent_min;
+  if ("camp_est" in cond) return player.camp === cond.camp_est;
+  if ("sans_camp" in cond) return player.camp === null;
   return false;
 }
 
@@ -59,9 +70,9 @@ export async function loadWorld(ctx: Ctx): Promise<WorldFacts> {
   const flags = await q<{ key: string; value: unknown }>(ctx.tx, "SELECT key, value FROM world_flags WHERE game_id = $1", [
     ctx.gameId,
   ]);
-  const influence = await q<{ key: string; influence_real: number }>(
+  const influence = await q<{ key: string; influence_real: number; is_camp: boolean }>(
     ctx.tx,
-    `SELECT f.key, s.influence_real FROM factions f JOIN faction_state s ON s.faction_id = f.id WHERE f.game_id = $1`,
+    `SELECT f.key, s.influence_real, f.is_camp FROM factions f JOIN faction_state s ON s.faction_id = f.id WHERE f.game_id = $1`,
     [ctx.gameId],
   );
   const winners = await q<{ vkey: string; okey: string }>(
@@ -75,20 +86,21 @@ export async function loadWorld(ctx: Ctx): Promise<WorldFacts> {
     flags: Object.fromEntries(flags.map((f) => [f.key, f.value])),
     influence: Object.fromEntries(influence.map((f) => [f.key, f.influence_real])),
     voteWinners: Object.fromEntries(winners.map((w) => [w.vkey, w.okey])),
+    winningCamp: leader(influence.filter((f) => f.is_camp).map((f) => ({ key: f.key, value: f.influence_real }))),
   };
 }
 
 export async function loadPlayer(ctx: Ctx, playerId: string): Promise<PlayerFacts> {
-  const p = await maybe<{ character_id: string; key: string; tier: Tier; icc: number }>(
+  const p = await maybe<{ character_id: string; key: string; tier: Tier; icc: number; reputation: number; money: number }>(
     ctx.tx,
-    `SELECT p.character_id, c.key, c.tier, p.icc FROM players p JOIN characters c ON c.id = p.character_id
+    `SELECT p.character_id, c.key, c.tier, p.icc, p.reputation, p.money FROM players p JOIN characters c ON c.id = p.character_id
      WHERE p.id = $1 AND p.game_id = $2`,
     [playerId, ctx.gameId],
   );
   if (!p) throw new Error(`Joueur inconnu : ${playerId}`);
-  const factions = await q<{ key: string; visibility: string }>(
+  const factions = await q<{ key: string; visibility: string; is_camp: boolean }>(
     ctx.tx,
-    `SELECT f.key, pf.visibility FROM player_factions pf JOIN factions f ON f.id = pf.faction_id
+    `SELECT f.key, pf.visibility, f.is_camp FROM player_factions pf JOIN factions f ON f.id = pf.faction_id
      WHERE pf.player_id = $1 AND pf.left_at IS NULL`,
     [playerId],
   );
@@ -119,7 +131,17 @@ export async function loadPlayer(ctx: Ctx, playerId: string): Promise<PlayerFact
     clues: new Set(clues.map((c) => c.key)),
     items: new Set(items.flatMap((i) => [i.ikey, i.tkey])),
     statuses: new Set(statuses.map((s) => s.kind)),
+    reputation: p.reputation,
+    money: p.money,
+    camp: factions.find((f) => f.is_camp)?.key ?? null,
   };
+}
+
+/** Clé de la plus haute valeur, null en cas d'égalité ou de liste vide. */
+export function leader(rows: { key: string; value: number }[]): string | null {
+  const sorted = [...rows].sort((a, b) => b.value - a.value);
+  if (!sorted.length || (sorted.length > 1 && sorted[0].value === sorted[1].value)) return null;
+  return sorted[0].key;
 }
 
 export async function check(ctx: Ctx, cond: Condition | undefined | null, playerId: string | null): Promise<boolean> {

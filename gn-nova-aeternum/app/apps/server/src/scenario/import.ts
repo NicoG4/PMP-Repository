@@ -48,9 +48,22 @@ export async function importScenario(pool: Pool, s: Scenario, gameName: string):
     for (const f of s.factions) {
       const row = await one<{ id: string }>(
         tx,
-        `INSERT INTO factions (game_id, key, name, motto, color, is_hidden, is_neutral, recruit_quota_per_chapter, thresholds)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
-        [g, f.key, f.name, f.motto ?? null, f.color ?? null, f.hidden, f.neutral, f.recruit_quota, JSON.stringify(f.thresholds)],
+        `INSERT INTO factions (game_id, key, name, motto, color, is_hidden, is_neutral, recruit_quota_per_chapter, thresholds,
+           is_camp, objective)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
+        [
+          g,
+          f.key,
+          f.name,
+          f.motto ?? null,
+          f.color ?? null,
+          f.hidden,
+          f.neutral,
+          f.recruit_quota,
+          JSON.stringify(f.thresholds),
+          f.camp,
+          f.objectif ?? null,
+        ],
       );
       ids.factions.set(f.key, row.id);
       await tx.query(
@@ -62,8 +75,8 @@ export async function importScenario(pool: Pool, s: Scenario, gameName: string):
       const row = await one<{ id: string }>(
         tx,
         `INSERT INTO characters (game_id, key, tier, public_name, public_role, public_description, citizen_number,
-           private_brief, secrets, objectives, initial_icc, is_npc)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`,
+           private_brief, secrets, objectives, initial_icc, is_npc, initial_reputation, initial_money, capabilities)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING id`,
         [
           g,
           c.key,
@@ -77,6 +90,9 @@ export async function importScenario(pool: Pool, s: Scenario, gameName: string):
           JSON.stringify(c.objectives),
           c.icc,
           c.npc,
+          c.reputation ?? s.settings.reputation_by_tier[c.tier],
+          c.argent ?? s.settings.money_by_tier[c.tier],
+          c.capacites,
         ],
       );
       ids.characters.set(c.key, row.id);
@@ -272,8 +288,10 @@ export async function registerPlayers(pool: Pool, gameId: string, regs: PlayerRe
       const playerCode = randomCode(8);
       const row = await one<{ id: string }>(
         tx,
-        `INSERT INTO players (game_id, character_id, real_name, contact_email, invitation_token_hash, player_code, badge_code, icc)
-         SELECT $1, c.id, $3, $4, $5, $6, $7, c.initial_icc FROM characters c WHERE c.id = $2 RETURNING id`,
+        `INSERT INTO players (game_id, character_id, real_name, contact_email, invitation_token_hash, player_code, badge_code, icc,
+           reputation, money)
+         SELECT $1, c.id, $3, $4, $5, $6, $7, c.initial_icc, c.initial_reputation, c.initial_money
+         FROM characters c WHERE c.id = $2 RETURNING id`,
         // L'empreinte définitive du jeton d'invitation est calculée ensuite (elle dépend de l'identifiant).
         [gameId, ch[0].id, r.realName, r.email ?? null, sha256(randomToken()), playerCode, badgeCode],
       );

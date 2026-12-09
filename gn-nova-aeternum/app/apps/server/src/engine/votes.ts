@@ -58,6 +58,9 @@ export async function castBallot(ctx: Ctx, playerId: string, voteId: string, opt
   if (facts.statuses.has("vote_suspended")) {
     throw new GameError("VOTE_SUSPENDU", "Votre droit de vote est suspendu. Présentez-vous au Bureau des Formalités.", 403);
   }
+  if (facts.statuses.has("arrested")) {
+    throw new GameError("NEUTRALISE", "Vous êtes neutralisé : impossible de voter pour le moment.", 423);
+  }
   const option = await maybe(ctx.tx, "SELECT id FROM vote_options WHERE id = $1 AND vote_id = $2", [optionId, voteId]);
   if (!option) throw new GameError("OPTION_INCONNUE", "Option de vote non conforme.");
   await ctx.tx.query(

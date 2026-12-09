@@ -20,7 +20,12 @@ export type Condition =
   | { est_personnage: string }
   | { niveau_joueur: Tier }
   | { influence_min: { faction: string; valeur: number } }
-  | { vote_gagnant: { vote: string; option: string } };
+  | { vote_gagnant: { vote: string; option: string } }
+  | { reputation_min: number }
+  | { argent_min: number }
+  | { camp_est: string }
+  | { sans_camp: true }
+  | { camp_gagnant: string };
 
 export const TIERS = ["major", "secondary", "citizen"] as const;
 export type Tier = (typeof TIERS)[number];
@@ -64,6 +69,11 @@ export const conditionSchema: z.ZodType<Condition> = z.lazy(() =>
     z
       .object({ vote_gagnant: z.object({ vote: z.string(), option: z.string() }).strict() })
       .strict(),
+    z.object({ reputation_min: z.number().int() }).strict(),
+    z.object({ argent_min: z.number().int() }).strict(),
+    z.object({ camp_est: z.string() }).strict(),
+    z.object({ sans_camp: z.literal(true) }).strict(),
+    z.object({ camp_gagnant: z.string() }).strict(),
   ]),
 ) as z.ZodType<Condition>;
 
@@ -170,6 +180,10 @@ export const effectSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("desactiver_code"), code: z.string() }).strict(),
   z.object({ type: z.literal("interface_reseau"), actif: z.boolean(), a }).strict(),
   z.object({ type: z.literal("ouvrir_vote"), vote: z.string() }).strict(),
+  z
+    .object({ type: z.literal("argent"), delta: z.number().int(), motif: z.string().optional(), a })
+    .strict(),
+  z.object({ type: z.literal("reputation"), delta: z.number().int(), a }).strict(),
 ]);
 
 export type Effect = z.infer<typeof effectSchema>;
@@ -190,4 +204,35 @@ export function normalizeCode(raw: string): string {
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, "")
     .slice(0, 16);
+}
+
+/* ============================================================
+ * Mécaniques politiques (backlog 12 : CAMP, ECO, REP, ACT, JUST)
+ * ============================================================ */
+
+/** Capacités propres à un rôle, accordées par le scénario. */
+export const CAPABILITIES = ["confirmer_denonciations", "lire_registre"] as const;
+export type Capability = (typeof CAPABILITIES)[number];
+
+export const ATTEMPT_KINDS = ["persuader", "intimider", "soudoyer", "voler"] as const;
+export type AttemptKind = (typeof ATTEMPT_KINDS)[number];
+
+export const ATTEMPT_LABEL: Record<AttemptKind, string> = {
+  persuader: "Persuader",
+  intimider: "Intimider",
+  soudoyer: "Soudoyer",
+  voler: "Voler",
+};
+
+/** Jauge affichée par paliers (CAMP-03) : arrondie à la dizaine inférieure. */
+export function gaugeStep(value: number): number {
+  return Math.max(0, Math.min(100, Math.floor(value / 10) * 10));
+}
+
+export function reputationLabel(r: number): string {
+  if (r >= 80) return "Illustre";
+  if (r >= 60) return "Notable";
+  if (r >= 40) return "Respecté";
+  if (r >= 20) return "Ordinaire";
+  return "Suspect";
 }

@@ -46,8 +46,9 @@ export function gmRoutes(fastify: FastifyInstance, app: AppContext) {
     const chapters = await q(app.pool, "SELECT key, title, ordinal, entered_at FROM chapters WHERE game_id = $1 ORDER BY ordinal", [g]);
     const factions = await q(
       app.pool,
-      `SELECT f.id, f.key, f.name, f.color, f.is_hidden, s.influence_official, s.influence_real
-       FROM factions f JOIN faction_state s ON s.faction_id = f.id WHERE f.game_id = $1 ORDER BY f.name`,
+      `SELECT f.id, f.key, f.name, f.color, f.is_hidden, f.is_camp, s.influence_official, s.influence_real,
+              (SELECT count(*)::int FROM player_factions pf WHERE pf.faction_id = f.id AND pf.left_at IS NULL) AS members
+       FROM factions f JOIN faction_state s ON s.faction_id = f.id WHERE f.game_id = $1 ORDER BY f.is_camp DESC, f.name`,
       [g],
     );
     const flags = await q(app.pool, "SELECT key, value FROM world_flags WHERE game_id = $1 ORDER BY key", [g]);
@@ -126,7 +127,9 @@ export function gmRoutes(fastify: FastifyInstance, app: AppContext) {
     requireStaff(req, ["gm", "npc"]);
     return q(
       app.pool,
-      `SELECT p.id, p.real_name, p.icc, p.theme, p.last_seen_at, p.last_action_at, p.badge_code, p.player_code,
+      `SELECT p.id, p.real_name, p.icc, p.reputation, p.money, p.theme, p.last_seen_at,
+              (SELECT f.name FROM player_factions pf JOIN factions f ON f.id = pf.faction_id
+                 WHERE pf.player_id = p.id AND f.is_camp AND pf.left_at IS NULL) AS camp, p.last_action_at, p.badge_code, p.player_code,
               c.key AS character_key, c.public_name, c.citizen_number, c.tier, ph.media_id AS photo_media,
               (SELECT array_agg(f.name || CASE WHEN pf.visibility = 'secret' THEN ' (secret)' ELSE '' END)
                  FROM player_factions pf JOIN factions f ON f.id = pf.faction_id WHERE pf.player_id = p.id AND pf.left_at IS NULL) AS factions,
@@ -174,6 +177,60 @@ export function gmRoutes(fastify: FastifyInstance, app: AppContext) {
       warnings = ctx.report.warnings;
     });
     return { ok: true, warnings };
+  });
+
+  /* ---------------------------------------------------------------- Politique (backlog 12) */
+
+  fastify.get<{ Params: { gameId: string } }>("/api/gm/games/:gameId/denunciations", async (req) => {
+    requireStaff(req, ["gm"]);
+    return q(
+      app.pool,
+      `SELECT d.id, d.reason, d.state, d.created_at, d.resolved_at, f.name AS camp_name,
+              ca.public_name AS accuser, cb.public_name AS accused,
+              EXISTS (SELECT 1 FROM player_factions pf WHERE pf.player_id = d.accused_id AND pf.faction_id = d.camp_id
+                      AND pf.left_at IS NULL) AS founded
+       FROM denunciations d JOIN factions f ON f.id = d.camp_id
+       JOIN players pa ON pa.id = d.accuser_id JOIN characters ca ON ca.id = pa.character_id
+       JOIN players pb ON pb.id = d.accused_id JOIN characters cb ON cb.id = pb.character_id
+       WHERE d.game_id = $1 ORDER BY (d.state = 'open') DESC, d.created_at DESC LIMIT 100`,
+      [req.params.gameId],
+    );
+  });
+
+  fastify.post<{ Params: { gameId: string; id: string } }>("/api/gm/games/:gameId/denunciations/:id/resolve", async (req) => {
+    const staff = requireStaff(req, ["gm"]);
+    const body = z.object({ decision: z.enum(["neutraliser", "classer"]) }).parse(req.body);
+    const { resolveDenunciation } = await import("../engine/politics");
+    return app.engine.run(req.params.gameId, staffActor(staff.staffId), (ctx) =>
+      resolveDenunciation(ctx, req.params.id, body.decision, { staffId: staff.staffId }),
+    );
+  });
+
+  /** Registre complet des transactions (ECO-04, vue régie). */
+  fastify.get<{ Params: { gameId: string } }>("/api/gm/games/:gameId/ledger", async (req) => {
+    requireStaff(req, ["gm"]);
+    return q(
+      app.pool,
+      `SELECT t.id, t.at, t.amount, t.motive, t.kind, ca.public_name AS from_name, cb.public_name AS to_name
+       FROM transactions t
+       LEFT JOIN players pa ON pa.id = t.from_player LEFT JOIN characters ca ON ca.id = pa.character_id
+       LEFT JOIN players pb ON pb.id = t.to_player LEFT JOIN characters cb ON cb.id = pb.character_id
+       WHERE t.game_id = $1 ORDER BY t.id DESC LIMIT 300`,
+      [req.params.gameId],
+    );
+  });
+
+  /** Tentatives au dé (ACT), vue régie. */
+  fastify.get<{ Params: { gameId: string } }>("/api/gm/games/:gameId/attempts", async (req) => {
+    requireStaff(req, ["gm"]);
+    return q(
+      app.pool,
+      `SELECT a.id, a.at, a.kind, a.demand, a.amount, a.chance, a.roll, a.success, ca.public_name AS actor, cb.public_name AS target
+       FROM attempts a JOIN players pa ON pa.id = a.actor_id JOIN characters ca ON ca.id = pa.character_id
+       JOIN players pb ON pb.id = a.target_id JOIN characters cb ON cb.id = pb.character_id
+       WHERE a.game_id = $1 ORDER BY a.id DESC LIMIT 200`,
+      [req.params.gameId],
+    );
   });
 
   fastify.post<{ Params: { gameId: string; code: string } }>("/api/gm/games/:gameId/codes/:code/force", async (req) => {

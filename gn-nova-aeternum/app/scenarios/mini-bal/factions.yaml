@@ -1,4 +1,22 @@
 factions:
+  # --- Les trois camps qui s'affrontent pour la victoire (CAMP-01) ---
+  - key: conseil
+    name: "Le Conseil"
+    motto: "L'ordre, c'est la paix. La paix, c'est nous."
+    color: "#D4AF37"
+    camp: true
+    objectif: "Que le mensonge tienne et que la rébellion soit écrasée."
+    influence: 40
+    recruit_quota: 4
+  - key: ombre
+    name: "L'Ombre"
+    motto: "Tout se vend. Surtout la vérité."
+    color: "#B07CFF"
+    camp: true
+    objectif: "S'enrichir et tenir les secteurs, quel que soit le régime."
+    influence: 20
+    recruit_quota: 4
+  # --- Factions de rôle ---
   - key: cabinet
     name: "Cabinet du Gouverneur"
     motto: "L'Unité, c'est vous. Surtout vous."
@@ -18,8 +36,10 @@ factions:
     name: "Le Réseau"
     motto: "> ils mentent."
     color: "#39FF88"
-    hidden: true
+    camp: true
+    objectif: "Révéler le grand secret et faire tomber le Conseil."
     influence: 15
+    recruit_quota: 4
     thresholds:
       - valeur: 30
         sens: haut

@@ -29,7 +29,7 @@ export async function resetGame(ctx: Ctx) {
   for (const t of playerScoped) {
     await tx.query(`DELETE FROM ${t} WHERE player_id IN (SELECT id FROM players WHERE game_id = $1)`, [g]);
   }
-  for (const t of ["encounters", "broadcasts", "gm_requests", "action_log", "recruitments"]) {
+  for (const t of ["encounters", "broadcasts", "gm_requests", "action_log", "recruitments", "transactions", "attempts", "denunciations"]) {
     await tx.query(`DELETE FROM ${t} WHERE game_id = $1`, [g]);
   }
   await tx.query("DELETE FROM quest_progress WHERE quest_id IN (SELECT id FROM quests WHERE game_id = $1)", [g]);
@@ -57,7 +57,8 @@ export async function resetGame(ctx: Ctx) {
     [g],
   );
   await tx.query(
-    `UPDATE players p SET icc = c.initial_icc, theme = 'official', epilogue_id = NULL, last_action_at = NULL
+    `UPDATE players p SET icc = c.initial_icc, theme = 'official', epilogue_id = NULL, last_action_at = NULL,
+       reputation = c.initial_reputation, money = c.initial_money
      FROM characters c WHERE c.id = p.character_id AND p.game_id = $1`,
     [g],
   );

@@ -7,5 +7,6 @@ citizen_number: "0099"
 private_brief: "Vous devez repérer les éléments subversifs avant la fin du bal."
 objectives:
   - "Identifier un membre du Réseau."
+capacites: [confirmer_denonciations, lire_registre]
 factions:
   - { faction: garde, chef: true }

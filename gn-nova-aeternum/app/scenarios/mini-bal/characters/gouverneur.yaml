@@ -13,6 +13,7 @@ secrets:
   - { chapitre: acte2, texte: "Votre propre attachée culturelle appartient peut-être au Réseau." }
 factions:
   - { faction: cabinet, chef: true }
+  - { faction: conseil, chef: true }
 dossier:
   - { cle: secret_port_sel, label: "Ce qu'il sait", valeur: "Connaît l'existence de la colonie de Port-Sel depuis 2212." }
 epilogues:

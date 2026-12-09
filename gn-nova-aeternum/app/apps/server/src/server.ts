@@ -15,6 +15,7 @@ import { publicRoutes } from "./api/public";
 import { playerRoutes } from "./api/player";
 import { gmRoutes } from "./api/gm";
 import { printRoutes } from "./api/print";
+import { politicsRoutes } from "./api/politics";
 import { attachRealtime } from "./realtime/socket";
 
 export async function buildServer(config: Config, pool: Pool, opts: { logger?: boolean } = {}) {
@@ -49,6 +50,7 @@ export async function buildServer(config: Config, pool: Pool, opts: { logger?: b
   playerRoutes(fastify, app);
   gmRoutes(fastify, app);
   printRoutes(fastify, app);
+  politicsRoutes(fastify, app);
 
   // En production, le serveur sert aussi le client web compilé (une seule origine).
   if (config.webDir && existsSync(config.webDir)) {

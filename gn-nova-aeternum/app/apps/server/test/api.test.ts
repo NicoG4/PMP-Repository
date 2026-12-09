@@ -84,10 +84,14 @@ describe("projection joueur", () => {
     const view = res.json() as MeView;
     expect(view.me.name).toBe("Rosa Tamm");
     expect(view.journal.map((c) => c.key).sort()).toEqual(["graines_inconnues", "rumeur_ministre"]);
-    // Aucun secret d'un autre personnage, aucun indice non obtenu, aucune faction cachée.
-    for (const leak of ["Port-Sel, une colonie", "Membre du Réseau", "Lumen a signé", "depuis dix ans", "Le Réseau", "secret_port_sel"]) {
+    // Aucun secret d'un autre personnage, aucun indice non obtenu.
+    for (const leak of ["Port-Sel, une colonie", "Membre du Réseau", "Lumen a signé", "depuis dix ans", "secret_port_sel"]) {
       expect(raw).not.toContain(leak);
     }
+    // Les trois camps sont publics (CAMP-01), mais l'appartenance des autres reste secrète,
+    // et la vraie jauge n'est visible qu'avec l'interface du Réseau.
+    expect(view.camps.every((c) => !c.mine && c.realGauge === null)).toBe(true);
+    expect(view.me.camp).toBeNull();
     // Les autres personnages ne sont pas encore connus.
     expect(view.contacts.map((c) => c.isMe)).toEqual([true]);
   });
@@ -95,7 +99,9 @@ describe("projection joueur", () => {
   it("un membre secret du Réseau voit sa faction, les autres non", async () => {
     const vask = (await get(await login("attachee"), "/api/me/state")).json() as MeView;
     expect(vask.me.factions.map((f) => `${f.key}:${f.visibility}`).sort()).toEqual(["cabinet:public", "reseau:secret"]);
-    expect(vask.factions.map((f) => f.key)).toContain("reseau");
+    // Le Réseau est un camp (CAMP-01) : il figure parmi les camps, et c'est le sien.
+    expect(vask.camps.map((f) => f.key).sort()).toEqual(["conseil", "ombre", "reseau"]);
+    expect(vask.me.camp?.key).toBe("reseau");
     // Acte 0 : aucun secret débloqué, ceux des actes suivants sont annoncés comme verrouillés.
     expect(vask.me.secrets).toEqual([]);
     expect(vask.me.lockedSecretChapters).toEqual(["Acte I — Le Bal", "Acte II — L'Enquête"]);

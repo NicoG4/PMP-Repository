@@ -43,6 +43,7 @@ export function validateScenario(s: Scenario): ScenarioIssue[] {
     for (const ex of item.exemplaires ?? [{ key: item.key }]) instanceKeys.push(ex.key);
   }
   const instances = new Set(instanceKeys);
+  const camps = new Set(s.factions.filter((f) => f.camp).map((f) => f.key));
 
   // Unicité
   const dup = (section: string, list: string[]) => {
@@ -83,6 +84,8 @@ export function validateScenario(s: Scenario): ScenarioIssue[] {
     }
     if ("est_personnage" in c) ref(where, keys.characters, c.est_personnage, "personnage");
     if ("influence_min" in c) ref(where, keys.factions, c.influence_min.faction, "faction");
+    if ("camp_est" in c) ref(where, camps, c.camp_est, "camp");
+    if ("camp_gagnant" in c) ref(where, camps, c.camp_gagnant, "camp");
     if ("vote_gagnant" in c) {
       const v = s.votes.find((x) => x.key === c.vote_gagnant.vote);
       if (!v) err(where, `vote inconnu : ${c.vote_gagnant.vote}`);
@@ -153,6 +156,13 @@ export function validateScenario(s: Scenario): ScenarioIssue[] {
 
   // Factions
   s.factions.forEach((f) => f.thresholds.forEach((t, i) => checkEffects(`factions.${f.key}.thresholds[${i}]`, t.effets, false)));
+
+  // Camps (CAMP-01)
+  if (s.settings.order_camp) ref("settings.order_camp", camps, s.settings.order_camp, "camp");
+  for (const c of s.characters) {
+    const n = c.factions.filter((f) => camps.has(f.faction)).length;
+    if (n > 1) err(`characters.${c.key}`, "un personnage appartient à un seul camp au plus");
+  }
 
   // Personnages
   for (const c of s.characters) {

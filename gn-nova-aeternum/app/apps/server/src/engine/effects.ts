@@ -474,6 +474,16 @@ async function applyEffect(ctx: Ctx, e: Effect, trigger: string | null, opts: Ap
       }
       return;
     }
+    case "argent": {
+      const { changeMoney } = await import("./politics");
+      for (const pid of await resolveTargets(ctx, e.a, trigger)) await changeMoney(ctx, pid, e.delta, e.motif ?? opts.reason, "effect");
+      return;
+    }
+    case "reputation": {
+      const { changeReputation } = await import("./politics");
+      for (const pid of await resolveTargets(ctx, e.a, trigger)) await changeReputation(ctx, pid, e.delta, opts.reason);
+      return;
+    }
     case "ouvrir_vote": {
       await openVote(ctx, await idOf(ctx, "votes", e.vote));
       return;

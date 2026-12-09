@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { conditionSchema, effectListSchema, TIERS, BROADCAST_KINDS } from "./rules";
+import { conditionSchema, effectListSchema, TIERS, BROADCAST_KINDS, CAPABILITIES } from "./rules";
 
 /**
  * Format d'un scénario (« scénario en tant que code », voir 05 § 6).
@@ -34,6 +34,10 @@ export const factionSchema = z
     color: z.string().optional(),
     hidden: z.boolean().default(false),
     neutral: z.boolean().default(false),
+    /** CAMP-01 : un des camps qui s'affrontent pour la victoire. */
+    camp: z.boolean().default(false),
+    /** Objectif du camp, affiché à tous. */
+    objectif: z.string().optional(),
     influence: z.number().int().min(0).max(100),
     recruit_quota: z.number().int().min(0).default(2),
     thresholds: z
@@ -62,6 +66,11 @@ export const characterSchema = z
     objectives: z.array(z.string()).default([]),
     secrets: z.array(z.object({ chapitre: key, texte: z.string() }).strict()).default([]),
     icc: z.number().int().min(1).max(5).default(4),
+    /** REP-01 : réputation de départ (0 à 100). Absente : valeur par défaut du niveau. */
+    reputation: z.number().int().min(0).max(100).optional(),
+    /** ECO-01 : argent de départ. Absent : valeur par défaut du niveau. */
+    argent: z.number().int().min(0).optional(),
+    capacites: z.array(z.enum(CAPABILITIES)).default([]),
     npc: z.boolean().default(false),
     factions: z
       .array(
@@ -303,6 +312,26 @@ export const settingsSchema = z
     influence_soft_cap: z.number().default(75),
     max_cascade_depth: z.number().default(5),
     photo_retention_days: z.number().default(30),
+    // --- Mécaniques politiques ---
+    currency_name: z.string().default("æternes"),
+    currency_symbol: z.string().default("Æ"),
+    money_by_tier: z
+      .object({ major: z.number().int(), secondary: z.number().int(), citizen: z.number().int() })
+      .default({ major: 500, secondary: 200, citizen: 80 }),
+    reputation_by_tier: z
+      .object({ major: z.number().int(), secondary: z.number().int(), citizen: z.number().int() })
+      .default({ major: 60, secondary: 45, citizen: 30 }),
+    /** ACT-01 : tentatives par joueur et par chapitre. */
+    attempts_per_chapter: z.number().int().default(3),
+    /** JUST-02 : durée de neutralisation après une dénonciation fondée. */
+    neutralization_minutes: z.number().default(15),
+    /** CAMP-04 : dernier chapitre (ordinal) où l'on peut encore prêter serment ; absent = toute la partie. */
+    oath_deadline_chapter: z.number().int().optional(),
+    /** CAMP-04 : points de jauge apportés par un serment, selon le chapitre (le dernier se répète). */
+    oath_gain_by_chapter: z.array(z.number().int()).default([4, 3, 2, 1]),
+    /** JUST-01 : camp de l'ordre, qui gagne des points à chaque dénonciation fondée. */
+    order_camp: z.string().optional(),
+    denunciation_gain: z.number().int().default(4),
   })
   .strict();
 export type GameSettings = z.infer<typeof settingsSchema>;

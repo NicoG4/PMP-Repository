@@ -8,7 +8,11 @@ import type {
   MissionView,
   StatusKind,
   VoteView,
+  CampView,
+  WalletEntry,
+  DenunciationView,
 } from "@nova/shared";
+import { gaugeStep, settingsSchema } from "@nova/shared";
 import { maybe, one, q, type Queryable } from "../db/db";
 import { isInElectorate } from "../engine/votes";
 import type { PlayerFacts } from "../engine/conditions";
@@ -41,7 +45,7 @@ export async function buildMeView(db: Queryable, playerId: string, mediaUrl: Med
   const me = await one<any>(
     db,
     `SELECT p.*, c.key AS char_key, c.tier, c.public_name, c.public_role, c.public_description, c.citizen_number,
-            c.private_brief, c.objectives, c.secrets, ph.media_id AS photo_media,
+            c.private_brief, c.objectives, c.secrets, c.capabilities, ph.media_id AS photo_media,
             (SELECT count(*) FROM photos x WHERE x.player_id = p.id AND x.state = 'pending')::int AS pending_photos
      FROM players p JOIN characters c ON c.id = p.character_id
      LEFT JOIN photos ph ON ph.id = p.active_photo_id AND ph.state = 'approved'
@@ -51,7 +55,7 @@ export async function buildMeView(db: Queryable, playerId: string, mediaUrl: Med
   const gameId: string = me.game_id;
   const game = await one<any>(
     db,
-    `SELECT g.id, g.name, g.status, g.state_version, e.title AS ending_title, e.body AS ending_body,
+    `SELECT g.id, g.name, g.status, g.state_version, g.settings, e.title AS ending_title, e.body AS ending_body,
             c.key AS ch_key, c.title AS ch_title, c.ordinal AS ch_ordinal
      FROM games g LEFT JOIN chapters c ON c.id = g.current_chapter_id LEFT JOIN endings e ON e.id = g.ending_id
      WHERE g.id = $1`,
@@ -105,7 +109,7 @@ export async function buildMeView(db: Queryable, playerId: string, mediaUrl: Med
   // --- Factions ----------------------------------------------------------------------
   const factions = await q<any>(
     db,
-    `SELECT f.id, f.key, f.name, f.motto, f.color, f.is_hidden, s.influence_official
+    `SELECT f.id, f.key, f.name, f.motto, f.color, f.is_hidden, f.is_camp, f.objective, s.influence_official, s.influence_real
      FROM factions f JOIN faction_state s ON s.faction_id = f.id WHERE f.game_id = $1 ORDER BY f.name`,
     [gameId],
   );
@@ -299,6 +303,9 @@ export async function buildMeView(db: Queryable, playerId: string, mediaUrl: Med
     clues: new Set(),
     items: new Set(),
     statuses: new Set(myStatuses.map((s) => s.kind)),
+    reputation: me.reputation,
+    money: me.money,
+    camp: null,
   };
   const voteRows = await q<any>(
     db,
@@ -367,6 +374,20 @@ export async function buildMeView(db: Queryable, playerId: string, mediaUrl: Med
   const unlocked = secrets.filter((s) => (chapterOrd.get(s.chapitre) ?? 99) <= chapterOrdinal);
   const locked = [...new Set(secrets.filter((s) => !unlocked.includes(s)).map((s) => chapterTitle.get(s.chapitre) ?? s.chapitre))];
 
+  const pol = await buildPolitics(db, {
+    playerId,
+    gameId,
+    theme: me.theme,
+    capabilities: me.capabilities ?? [],
+    chapterOrdinal: Math.max(0, chapterOrdinal),
+    chapters,
+    factions,
+    myFactionIds,
+    settings: game.settings,
+    ref,
+    playerChar,
+  });
+
   const epilogue = me.epilogue_id
     ? (await maybe<{ body: string }>(db, "SELECT body FROM epilogues WHERE id = $1", [me.epilogue_id]))?.body ?? null
     : null;
@@ -391,6 +412,11 @@ export async function buildMeView(db: Queryable, playerId: string, mediaUrl: Med
       consentPhoto: me.consent_photo,
       factions: myFactions,
       statuses: myStatuses,
+      reputation: me.reputation,
+      money: me.money,
+      camp: pol.camp,
+      capabilities: me.capabilities ?? [],
+      attemptsLeft: pol.attemptsLeft,
       brief: me.private_brief,
       objectives: me.objectives ?? [],
       secrets: unlocked.map((s) => ({ chapter: chapterTitle.get(s.chapitre) ?? s.chapitre, text: s.texte })),
@@ -404,10 +430,137 @@ export async function buildMeView(db: Queryable, playerId: string, mediaUrl: Med
     contacts,
     relations,
     factions: factions
-      .filter((f) => !f.is_hidden || myFactionIds.has(f.id))
+      .filter((f) => !f.is_camp && (!f.is_hidden || myFactionIds.has(f.id)))
       .map((f) => ({ id: f.id, key: f.key, name: f.name, motto: f.motto, color: f.color, influence: f.influence_official })),
     votes,
     feed,
+    currency: pol.currency,
+    camps: pol.camps,
+    oath: pol.oath,
+    proposals: pol.proposals,
+    wallet: pol.wallet,
+    denunciationsToReview: pol.denunciationsToReview,
+    myDenunciations: pol.myDenunciations,
+  };
+}
+
+interface PoliticsInput {
+  playerId: string;
+  gameId: string;
+  theme: string;
+  capabilities: string[];
+  chapterOrdinal: number;
+  chapters: { key: string; title: string; ordinal: number }[];
+  factions: any[];
+  myFactionIds: Set<string>;
+  settings: unknown;
+  ref: (characterId: string) => ContactRef;
+  playerChar: Map<string, string>;
+}
+
+/** Camps, serment, portefeuille, dénonciations (backlog 12). */
+async function buildPolitics(db: Queryable, i: PoliticsInput) {
+  const settings = settingsSchema.parse(i.settings ?? {});
+  const campRows = i.factions.filter((f) => f.is_camp);
+  const myCamp = campRows.find((f) => i.myFactionIds.has(f.id)) ?? null;
+  const network = i.theme === "network";
+  const camps: CampView[] = campRows.map((f) => ({
+    id: f.id,
+    key: f.key,
+    name: f.name,
+    motto: f.motto,
+    color: f.color,
+    objective: f.objective,
+    gauge: gaugeStep(f.influence_official),
+    realGauge: network ? gaugeStep(f.influence_real) : null,
+    mine: myCamp?.id === f.id,
+  }));
+  const deadline = settings.oath_deadline_chapter;
+  const oathTable = settings.oath_gain_by_chapter;
+  const oath = {
+    open: campRows.length > 0 && (deadline === undefined || i.chapterOrdinal <= deadline),
+    gain: oathTable.length ? oathTable[Math.min(i.chapterOrdinal, oathTable.length - 1)] : 0,
+    deadline: deadline === undefined ? null : (i.chapters.find((c) => c.ordinal === deadline)?.title ?? null),
+  };
+  const used = await one<{ n: number }>(
+    db,
+    "SELECT count(*)::int AS n FROM attempts WHERE actor_id = $1 AND chapter_ordinal = $2",
+    [i.playerId, i.chapterOrdinal],
+  );
+  const proposals = (
+    await q<any>(
+      db,
+      `SELECT r.id, r.created_at, f.name AS camp_name, p.character_id FROM recruitments r
+       JOIN factions f ON f.id = r.faction_id JOIN players p ON p.id = r.recruiter_id
+       WHERE r.target_id = $1 AND r.state = 'pending' ORDER BY r.created_at`,
+      [i.playerId],
+    )
+  ).map((r) => ({ id: r.id, from: i.ref(r.character_id), campName: r.camp_name, createdAt: r.created_at.toISOString() }));
+  const nameOfPlayer = async (pid: string | null) => {
+    if (!pid) return null;
+    const r = await maybe<{ public_name: string }>(
+      db,
+      "SELECT c.public_name FROM players p JOIN characters c ON c.id = p.character_id WHERE p.id = $1",
+      [pid],
+    );
+    return r?.public_name ?? null;
+  };
+  const tx = await q<any>(
+    db,
+    `SELECT id, at, from_player, to_player, amount, motive, kind FROM transactions
+     WHERE from_player = $1 OR to_player = $1 ORDER BY id DESC LIMIT 30`,
+    [i.playerId],
+  );
+  const wallet: WalletEntry[] = [];
+  for (const t of tx) {
+    const incoming = t.to_player === i.playerId;
+    const other = incoming ? t.from_player : t.to_player;
+    wallet.push({
+      id: Number(t.id),
+      at: t.at.toISOString(),
+      amount: incoming ? t.amount : -t.amount,
+      motive: t.motive,
+      // Un vol subi reste anonyme.
+      other: t.kind === "theft" && incoming === false ? null : ((await nameOfPlayer(other)) ?? (other ? null : "Banque")),
+      kind: t.kind,
+    });
+  }
+  const denunciationRows = async (where: string, params: unknown[]) =>
+    (
+      await q<any>(
+        db,
+        `SELECT d.id, d.reason, d.state, d.created_at, f.name AS camp_name,
+                ca.public_name AS accuser, cb.public_name AS accused
+         FROM denunciations d JOIN factions f ON f.id = d.camp_id
+         JOIN players pa ON pa.id = d.accuser_id JOIN characters ca ON ca.id = pa.character_id
+         JOIN players pb ON pb.id = d.accused_id JOIN characters cb ON cb.id = pb.character_id
+         WHERE ${where} ORDER BY d.created_at DESC LIMIT 30`,
+        params,
+      )
+    ).map(
+      (d): DenunciationView => ({
+        id: d.id,
+        accuser: d.accuser,
+        accused: d.accused,
+        campName: d.camp_name,
+        reason: d.reason,
+        state: d.state,
+        createdAt: d.created_at.toISOString(),
+      }),
+    );
+  const reviewer = i.capabilities.includes("confirmer_denonciations");
+  return {
+    currency: { name: settings.currency_name, symbol: settings.currency_symbol },
+    camp: myCamp ? { id: myCamp.id, key: myCamp.key, name: myCamp.name } : null,
+    camps,
+    oath,
+    attemptsLeft: Math.max(0, settings.attempts_per_chapter - used.n),
+    proposals,
+    wallet,
+    denunciationsToReview: reviewer
+      ? await denunciationRows("d.game_id = $1 AND d.state = 'open' AND d.accused_id <> $2", [i.gameId, i.playerId])
+      : [],
+    myDenunciations: await denunciationRows("d.accuser_id = $1", [i.playerId]),
   };
 }
 
