@@ -178,10 +178,10 @@ Rien de ce qui suit n'est encore dans l'application. Source : [11 — Organigram
 
 | ID | Fonctionnalité | Statut | Prio | Taille | Dépend de | Notes |
 |---|---|---|---|---|---|---|
-| `ACT-01` | Moteur de tentatives : chance de 10 à 90 %, tirage, impossible de retenter | ✅ | P0 | L | `REP-01` | Défaut D6 : 3 tentatives par chapitre, facteurs ci-dessous |
+| `ACT-01` | Moteur de tentatives : chance de 10 à 90 %, tirage, impossible de retenter | ✅ | P0 | L | `REP-01` | Défauts D6 et D7 : 3 tentatives par chapitre, chance calculée |
 | `ACT-02` | Persuader et intimider | ✅ | P0 | M | `ACT-01` | Livré |
-| `ACT-03` | Soudoyer | ✅ | P1 | S | `ACT-01`, `ECO-01` | Défaut D7 : en cas d'échec, la cible garde l'argent |
-| `ACT-04` | Voler un objet ou de l'argent | ✅ | P0 | M | `ACT-01` | Défaut D8 : un objet au hasard, ou 25 % de l'argent (300 Æ max) |
+| `ACT-03` | Soudoyer | ✅ | P1 | S | `ACT-01`, `ECO-01` | Défaut D8 : en cas d'échec, la cible garde l'argent |
+| `ACT-04` | Voler un objet ou de l'argent | ✅ | P0 | M | `ACT-01` | Défaut D9 : un objet au hasard, ou 25 % de l'argent (300 Æ max) |
 | `ACT-05` | Écran de dé partagé sur les deux téléphones | 🔨 | P1 | M | `ACT-01` | Le dé roule chez celui qui tente ; la cible reçoit seulement le résultat |
 | `ACT-06` | Réussites et échecs critiques (1 et 100) | 💡 | P2 | S | `ACT-01` | |
 
@@ -189,8 +189,8 @@ Rien de ce qui suit n'est encore dans l'application. Source : [11 — Organigram
 
 | ID | Fonctionnalité | Statut | Prio | Taille | Dépend de | Notes |
 |---|---|---|---|---|---|---|
-| `JUST-01` | Dénonciation : signalement puis confirmation | ✅ | P0 | M | `CAMP-01` | Défaut D9 : confirmée par la régie ou un rôle ayant la capacité (le Capitaine dans la démo) |
-| `JUST-02` | Neutralisation : actions bloquées pendant un temps | ✅ | P0 | M | `JUST-01` | Défaut D10 : actions bloquées 10 à 15 min ; la forme réelle (cellule, surveillance, escorte) reste à choisir |
+| `JUST-01` | Dénonciation : signalement puis confirmation | ✅ | P0 | M | `CAMP-01` | Défaut D10 : confirmée par la régie ou un rôle ayant la capacité (le Capitaine dans la démo) |
+| `JUST-02` | Neutralisation : actions bloquées pendant un temps | ✅ | P0 | M | `JUST-01` | Défaut D11 : actions bloquées 10 à 15 min ; la forme réelle (cellule, surveillance, escorte) reste à choisir |
 | `JUST-03` | Libération : grâce, caution, évasion, fin de peine | 📋 | P1 | M | `JUST-02` | |
 | `JUST-04` | Marché « donne tes complices et tu sors » | 💡 | P2 | S | `JUST-02` | |
 | `JUST-05` | Pouvoirs du Renseignement (registre, identité secrète, surveillance) | ❓ | P1 | M | `ECO-04` | |
